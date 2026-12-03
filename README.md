@@ -285,9 +285,11 @@ rsync -avzP --exclude '.git' ~/Documentos/DevProjects/Bash/umbrelos-scripts umbr
    ```
    *Preencha `DISK1_UUID`, `DISK2_UUID` e `PARITY_UUID`.*
 
-6. Execute o instalador unificado:
+6. Execute o instalador unificado (interativo ou com `--all` para executar todos os módulos habilitados sem menu):
    ```bash
    sudo ./setup_umbrelos.sh
+   # ou modo completo não-interativo:
+   sudo ./setup_umbrelos.sh --all
    ```
    *O instalador executará todos os módulos:*
    - Montagem do MergerFS e configuração do SnapRAID (paridade diária às 03:00);
@@ -437,7 +439,7 @@ Como o Homelab ainda não possui um nobreak dedicado, o sistema foi blindado via
    - Páginas sujas de memória (*dirty pages*) são descarregadas continuamente (`vm.dirty_writeback_centisecs = 500`).
 3. **Persistência do Systemd Journald**:
    - Sincronização periódica a cada 1 minuto para não corromper histórico de boot no SSD NVMe.
-4. **Rotina Automática de Backup de Bancos (`scripts/06_backup_databases.sh`)**:
+4. **Rotina Automática de Backup de Bancos (`scripts/setup/06_backup_databases.sh`)**:
    - Todo dia às **04:00 da manhã**, o script gera um dump comprimido `.sql.gz` do **PostgreSQL do Immich** e do banco do **Nextcloud** em `/mnt/storage/backups/databases/`.
    - Se uma queda severa corromper qualquer banco, você restaura o estado da noite anterior em menos de 2 minutos.
 
@@ -544,17 +546,56 @@ Para que você não precise de comandos complexos no terminal nem de auxílio de
 
 ```text
 umbrelos-scripts/
-├── AGENTS.md                  # Diretrizes canônicas para agentes de IA e arquitetura
+├── AGENTS.md                  # Diretrizes canônicas para agentes de IA, arquitetura e Definition of Done
+├── config.env.example         # Modelo de variáveis de ambiente do homelab
+├── lib/
+│   └── common.sh              # Biblioteca compartilhada de logs, checagem root e helpers Bash
 ├── config/                    # Templates e arquivos de configuração
 │   ├── iptv/                  # Lista de canais curados (canais_brasil.m3u)
-│   ├── samba/                 # Configuração do Samba (smb.conf)
-│   └── ...
-├── compose/                   # Stacks Docker Compose (arr-stack, management, tunnels, betor, etc.)
-├── Docs/                      # Guias detalhados de arquitetura, testes e rotinas
-│   ├── zrok_acesso_remoto.md                 # Guia de acesso remoto fixo gratuito com zrok v2 (Zero-Trust)
-│   ├── instalacao_certificado_ssl_homelab.md # Guia de instalação da CA em clientes
-│   ├── cloudflare_tunnels_acesso_remoto.md   # Guia de túneis Cloudflare contra bloqueios corporativos
-│   └── pos_instalacao_portas_e_testes.md     # Catálogo completo de serviços e portas
+│   ├── npm/                   # Configurações de Proxy Hosts do Nginx Proxy Manager (proxy_host/*.conf)
+│   └── samba/                 # Template de configuração do Samba (smb.conf.example)
+├── compose/                   # Stacks Docker Compose (arr-stack, management, tunnels, betor)
+├── Docs/                      # Guias detalhados de arquitetura, testes, issues e rotinas
+│   ├── README.md              # Índice central unificado da documentação
+│   ├── arquitetura/
+│   │   ├── blindagem_falhas_energia.md           # Proteção contra quedas de energia e dirty shutdowns
+│   │   ├── cloudflare_tunnels_acesso_remoto.md   # Guia de túneis Cloudflare alternativos
+│   │   ├── dns_dominios_locais_npm.md            # AdGuard Home + Nginx Proxy Manager (*.pk.local)
+│   │   ├── formatacao_hds_mergerfs_snapraid.md   # Decisão pela arquitetura 100% nativa sem MergerFS/SnapRAID
+│   │   ├── instalacao_certificado_ssl_homelab.md # Guia de instalação da CA em clientes
+│   │   └── zrok_acesso_remoto.md                 # Guia de acesso remoto fixo gratuito com zrok v2
+│   ├── guias/
+│   │   ├── acesso_mobile_android_samsung.md      # Acesso mobile em smartphones Samsung / Android
+│   │   ├── atualizacao_containers_docker.md      # Atualização segura de stacks customizadas e apps
+│   │   ├── backup_rapido_ntfs_e_formatacao.md    # Migração inicial e particionamento ext4
+│   │   ├── backups_retencao_e_sincronizacao.md   # Backups no disk3, retenção (7) e sync Pop!_OS
+│   │   ├── betor_sincronizacao.md                # Sincronização e timer systemd do BeTor
+│   │   ├── catalogo_servicos_e_portas/           # Catálogo modular de portas e etapas (01 a 08 + README.md)
+│   │   │   ├── README.md
+│   │   │   ├── 01_tabela_geral_portas_e_roteiro.md
+│   │   │   ├── 02_etapa1_fundacao_rede_samba.md
+│   │   │   ├── 03_etapa2_dockge_e_gerenciamento.md
+│   │   │   ├── 04_etapa3_qbittorrent_prowlarr.md
+│   │   │   ├── 05_etapa4_radarr_sonarr_bazarr.md
+│   │   │   ├── 06_etapa5_streaming_e_nuvem.md
+│   │   │   ├── 07_etapa5_home_assistant.md
+│   │   │   └── 08_dominios_npm_rotinas_e_energia.md
+│   │   ├── deduplicacao_hardlinks_disk1.md       # Deduplicação e hardlinks em /media no disk1
+│   │   ├── deploy_projetos_dev_coolify_npm.md    # Deploy de projetos pessoais e dev stacks
+│   │   ├── dns_local_e_dominios_pk_local.md      # Verificação de DNS local e domínios *.pk.local
+│   │   ├── fluxo_pedidos_jellyseerr_arr_betor.md # Fluxo Jellyseerr -> Arr-Stack -> BeTor -> Jellyfin
+│   │   ├── guia_autonomia_e_manutencao_remota.md # Manual dos scripts utilitários de autonomia
+│   │   ├── guia_nextcloud_volumes_externos.md    # Restauração de volumes externos do Nextcloud
+│   │   ├── iptv_e_guia_epg_jellyfin.md           # Grade XMLTV e IPTV curado no Jellyfin
+│   │   ├── persistencia_volumes_loja_umbrel.md   # Persistência automática (--fix-mounts) de volumes
+│   │   ├── pos_instalacao_portas_e_testes.md     # Resumo de pós-instalação, portas e testes
+│   │   └── recuperacao_hds_e_samba.md            # Recuperação de HDs externos e Samba pós-queda
+│   ├── issues/
+│   │   └── issues_e_pendencias.md                # Registro de issues, homologações e pendências
+│   ├── relatorios/
+│   │   └── nova_conversa_contexto.md             # Linha do tempo e contexto acumulado do projeto
+│   └── testes/
+│       └── suite_de_testes_e_integridade.md      # Manual da suíte de testes e barreira Docs as Code
 ├── scripts/
 │   ├── setup/                 # Módulos sequenciais de instalação do zero (01 a 07)
 │   │   ├── 01_system_prep.sh
@@ -567,24 +608,46 @@ umbrelos-scripts/
 │   ├── daemons/               # Daemons de inicialização e persistência
 │   │   └── homelab-daemon.sh
 │   └── utils/                 # Scripts utilitários de manutenção e automação
-│       ├── generate_epg.sh             # Gerador de grade EPG XMLTV sob medida para Jellyfin
-│       ├── backup_pre_upgrade.sh       # Rotina interna do servidor de snapshot pré-upgrade
-│       ├── homelab_backup_pre_upgrade.sh # Disparador do Pop!_OS para snapshot completo pré-upgrade
-│       ├── homelab_rollback.sh         # Central de rollback de OS (Rugix A/B), bancos e app-data
-│       ├── homelab-backup-semanal.sh   # Rotina agendada semanal de dumps e cópia para o Pop!_OS
-│       ├── homelab_dashboard_saude.sh  # Painel de saúde em tempo real (CPU, RAM, Discos, Docker, Túneis)
-│       ├── homelab_atualizar_stacks.sh # Pull e deploy das stacks Docker gerenciadas
-│       ├── homelab_limpeza_docker.sh   # Faxina e prune de imagens/volumes órfãos no Docker
-│       ├── start_zrok_tunnels.sh       # Inicialização escalonada segura dos 6 túneis zrok v2
-│       ├── homelab_auditar_zrok.sh     # Auditoria de conectividade dos túneis públicos
-│       └── recuperar_hds_remoto.sh     # Remontagem remota de HDs e reinício do bind mount do Jellyfin
-├── tests/                     # Suíte de testes automatizados (padrão unificado Pop!_OS / Python / Bash)
+│       ├── backup_pre_upgrade.sh                  # Rotina interna do servidor de snapshot pré-upgrade
+│       ├── fix_nextcloud_volumes.sh               # Reinjeção rápida de volumes externos do Nextcloud
+│       ├── generate_epg.sh                        # Gerador de grade EPG XMLTV sob medida para Jellyfin
+│       ├── homelab_ajuda.sh                       # Painel interativo de ajuda e comandos rápidos
+│       ├── homelab_atualizar_stacks.sh            # Pull e deploy das stacks Docker gerenciadas
+│       ├── homelab_auditar_e_sincronizar_backups.sh # Auditoria e sincronização de backups disk3 <-> Pop!_OS
+│       ├── homelab_auditar_zrok.sh                # Auditoria de conectividade dos túneis públicos zrok v2
+│       ├── homelab_backup_pre_upgrade.sh          # Disparador do Pop!_OS para snapshot pré-upgrade
+│       ├── homelab-backup-semanal.sh              # Rotina agendada semanal de dumps e cópia para o Pop!_OS
+│       ├── homelab_betor_sync.sh                  # Sincronização manual/agendada do catálogo BeTor
+│       ├── homelab_dashboard_saude.sh             # Painel de saúde em tempo real (CPU, RAM, Discos, Docker)
+│       ├── homelab_fix_mounts.sh                  # Disparador de persistência de bind mounts (--fix-mounts)
+│       ├── homelab_hardlinks.sh                   # Auditoria e deduplicação via hardlinks no disk1
+│       ├── homelab_limpeza_docker.sh              # Faxina e prune de imagens/volumes órfãos no Docker
+│       ├── homelab_restaurar_servicos.sh          # Restauração inteligente de containers e stacks
+│       ├── homelab_rollback.sh                    # Central de rollback de OS (Rugix A/B), bancos e app-data
+│       ├── homelab_verificar_dns.sh               # Verificação de resolução DNS local (*.pk.local)
+│       ├── homelab_verificar_quedas.sh            # Diagnóstico ativo de quedas, 502, OOMKilled e I/O
+│       ├── recuperar_hds_remoto.sh                # Remontagem remota de HDs e reinício do bind mount Jellyfin
+│       └── start_zrok_tunnels.sh                  # Inicialização escalonada segura dos túneis zrok v2
+├── tests/                     # Suíte de testes automatizados (Python + Bash)
 │   ├── run_all.py             # Runner Python com saída ANSI, estatísticas e milissegundos
 │   ├── run_all.sh             # Wrapper executável com opções --unit, --integration e --bash
+│   ├── test_framework.sh      # Biblioteca core de asserções Bash
 │   ├── README.md              # Guia completo de execução e estrutura dos testes
-│   ├── unit/                  # Testes unitários (sintaxe Bash, YAML e integridade de variáveis)
+│   ├── unit/                  # Testes unitários (sintaxe Bash, YAML, configs, Docs as Code e fix_mounts)
+│   │   ├── test_syntax.py
+│   │   ├── test_config_consistency.py
+│   │   ├── test_docs_governance.py
+│   │   └── test_fix_mounts.sh
 │   └── integration/           # Testes de infraestrutura remota (Hardware, Samba, Docker, HTTP, Túneis)
-└── setup_umbrelos.sh          # Orquestrador principal interativo
+│       ├── test_homelab_integration.py
+│       ├── test_storage_and_mounts.sh
+│       ├── test_samba_services.sh
+│       ├── test_docker_stacks.sh
+│       ├── test_http_endpoints.sh
+│       ├── test_remote_tunnels.sh
+│       ├── test_config_unification.sh
+│       └── test_betor_arr_hardlinks.sh
+└── setup_umbrelos.sh          # Orquestrador principal interativo (suporta --all)
 ```
 
 ---

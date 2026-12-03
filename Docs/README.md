@@ -24,7 +24,14 @@ Docs/
 │   │   ├── 07_etapa5_home_assistant.md
 │   │   └── 08_dominios_npm_rotinas_e_energia.md
 │   ├── guia_autonomia_e_manutencao_remota.md # Scripts em 1 comando (Dashboard, Limpeza, Rollback)
+│   ├── atualizacao_containers_docker.md      # Atualização segura de stacks customizadas e apps da loja
 │   ├── backups_retencao_e_sincronizacao.md   # Backups no disk3, retenção (7) e sync leve no Pop!_OS
+│   ├── betor_sincronizacao.md                # Sincronização e agendamento systemd do BeTor
+│   ├── deduplicacao_hardlinks_disk1.md       # Deduplicação e hardlinks em /media no disk1
+│   ├── dns_local_e_dominios_pk_local.md      # Verificação de DNS local e domínios *.pk.local
+│   ├── fluxo_pedidos_jellyseerr_arr_betor.md # Fluxo completo Jellyseerr -> Arr-Stack -> BeTor -> Jellyfin
+│   ├── guia_nextcloud_volumes_externos.md    # Restauração de volumes externos do Nextcloud após updates
+│   ├── persistencia_volumes_loja_umbrel.md   # Persistência automática (--fix-mounts) de volumes da loja Umbrel
 │   ├── recuperacao_hds_e_samba.md            # Diagnóstico e remontagem por UUID pós-queda de energia
 │   ├── pos_instalacao_portas_e_testes.md     # Índice de transição e resumo de portas
 │   ├── acesso_mobile_android_samsung.md      # Acesso via smartphones Samsung / Android

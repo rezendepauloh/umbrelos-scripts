@@ -6,20 +6,23 @@
 
 ## 📌 Visão Geral dos Utilitários em `scripts/utils/`
 
+<!-- doc-ref: lib/common.sh::log_info -->
+<!-- doc-ref: setup_umbrelos.sh::run_all -->
+
 | Script | Função Principal | Quando Usar |
 | :--- | :--- | :--- |
-| **[`homelab_verificar_quedas.sh`](scripts/utils/homelab_verificar_quedas.sh)** | Analisador ativo de quedas, portas com 502 Bad Gateway/000, containers em loop, OOMKilled e erros de I/O em discos. | Quando o Dozzle mostrar tudo 'Up' mas o app estiver inacessível, der 502 Bad Gateway ou upload travar. |
-| **[`homelab_restaurar_servicos.sh`](scripts/utils/homelab_restaurar_servicos.sh)** | Restaurador inteligente de containers e auto-cura de discos/bind mounts com flags `--service`, `--stack` ou `--all`. | Para reanimar o Immich, Jellyfin, Nextcloud ou qualquer stack travada sem reiniciar o mini PC. |
-| **[`homelab_dashboard_saude.sh`](scripts/utils/homelab_dashboard_saude.sh)** | Painel completo de CPU, memória, temperatura, horas de uso e saúde SMART dos discos. | Para acompanhar a saúde física de hardware, tempo ligado e estado dos HDs. |
-| **[`recuperar_hds_remoto.sh`](scripts/utils/recuperar_hds_remoto.sh)** | Desmonta montagens fantasmas com erro de I/O, remonta por UUID e restaura Samba/Jellyfin. | Quando uma pasta Samba sumir ou o cabo USB oscilar/desconectar. |
-| **[`homelab_atualizar_stacks.sh`](scripts/utils/homelab_atualizar_stacks.sh)** | Varre as stacks Compose, baixa novas imagens e só recria o que mudou. | Periodicamente (ex: semanalmente) para manter os apps atualizados. |
-| **[`homelab_limpeza_docker.sh`](scripts/utils/homelab_limpeza_docker.sh)** | Poda de imagens órfãs, containers mortos e trunca logs gigantescos do Docker. | Quando quiser liberar gigabytes de espaço no SSD NVMe. |
-| **[`homelab_auditar_zrok.sh`](scripts/utils/homelab_auditar_zrok.sh)** | Testa os 6 túneis zrok v2 e o Tailscale com códigos de retorno HTTP. | Antes de sair de casa para garantir que os links externos estão funcionando. |
-| **[`homelab_backup_pre_upgrade.sh`](scripts/utils/homelab_backup_pre_upgrade.sh)** | Snapshot completo de bancos, app-data, compose e /data no disk3 e no Pop!_OS. | Obrigatório antes de migrar versão do umbrelOS ou de apps críticos. |
-| **[`homelab_rollback.sh`](scripts/utils/homelab_rollback.sh)** | Restaura versão anterior do OS (Rugix A/B), bancos, app-data ou stacks. | Em caso de falha pós-update de OS ou corrupção de app/banco. |
-| **[`homelab_auditar_e_sincronizar_backups.sh`](scripts/utils/homelab_auditar_e_sincronizar_backups.sh)** | Compara snapshots no disk3 vs Pop!_OS, audita integridade de dumps e sincroniza via rsync com regra de retenção 7/8. | Para conferir se os backups vieram para o PC, verificar dumps de Immich/Nextcloud e sincronizar sob demanda. |
-| **[`homelab-backup-semanal.sh`](scripts/utils/homelab-backup-semanal.sh)** | Snapshot local no disk3 e espelhamento remoto via rsync inteligente para o Pop!_OS. | Automático pelo cron ou manual se for fazer mudanças grandes. |
-| **[`homelab_ajuda.sh`](scripts/utils/homelab_ajuda.sh)** | Painel interativo com a lista formatada de todos os utilitários de diagnóstico e recuperação rápida. | Exibido automaticamente ao abrir o Web Terminal (`ttyd`) ou via comando `ajuda`. |
+| **[`homelab_verificar_quedas.sh`](../../scripts/utils/homelab_verificar_quedas.sh)** | Analisador ativo de quedas, portas com 502 Bad Gateway/000, containers em loop, OOMKilled e erros de I/O em discos. | Quando o Dozzle mostrar tudo 'Up' mas o app estiver inacessível, der 502 Bad Gateway ou upload travar. |
+| **[`homelab_restaurar_servicos.sh`](../../scripts/utils/homelab_restaurar_servicos.sh)** | Restaurador inteligente de containers e auto-cura de discos/bind mounts com flags `--service`, `--stack` ou `--all`. | Para reanimar o Immich, Jellyfin, Nextcloud ou qualquer stack travada sem reiniciar o mini PC. |
+| **[`homelab_dashboard_saude.sh`](../../scripts/utils/homelab_dashboard_saude.sh)** | Painel completo de CPU, memória, temperatura, horas de uso e saúde SMART dos discos. | Para acompanhar a saúde física de hardware, tempo ligado e estado dos HDs. |
+| **[`recuperar_hds_remoto.sh`](../../scripts/utils/recuperar_hds_remoto.sh)** | Desmonta montagens fantasmas com erro de I/O, remonta por UUID e restaura Samba/Jellyfin. | Quando uma pasta Samba sumir ou o cabo USB oscilar/desconectar. |
+| **[`homelab_atualizar_stacks.sh`](../../scripts/utils/homelab_atualizar_stacks.sh)** | Varre as stacks Compose, baixa novas imagens e só recria o que mudou. | Periodicamente (ex: semanalmente) para manter os apps atualizados. |
+| **[`homelab_limpeza_docker.sh`](../../scripts/utils/homelab_limpeza_docker.sh)** | Poda de imagens órfãs, containers mortos e trunca logs gigantescos do Docker. | Quando quiser liberar gigabytes de espaço no SSD NVMe. |
+| **[`homelab_auditar_zrok.sh`](../../scripts/utils/homelab_auditar_zrok.sh)** | Testa os 6 túneis zrok v2 e o Tailscale com códigos de retorno HTTP. | Antes de sair de casa para garantir que os links externos estão funcionando. |
+| **[`homelab_backup_pre_upgrade.sh`](../../scripts/utils/homelab_backup_pre_upgrade.sh)** | Snapshot completo de bancos, app-data, compose e /data no disk3 e no Pop!_OS. | Obrigatório antes de migrar versão do umbrelOS ou de apps críticos. |
+| **[`homelab_rollback.sh`](../../scripts/utils/homelab_rollback.sh)** | Restaura versão anterior do OS (Rugix A/B), bancos, app-data ou stacks. | Em caso de falha pós-update de OS ou corrupção de app/banco. |
+| **[`homelab_auditar_e_sincronizar_backups.sh`](../../scripts/utils/homelab_auditar_e_sincronizar_backups.sh)** | Compara snapshots no disk3 vs Pop!_OS, audita integridade de dumps e sincroniza via rsync com regra de retenção 7/8. | Para conferir se os backups vieram para o PC, verificar dumps de Immich/Nextcloud e sincronizar sob demanda. |
+| **[`homelab-backup-semanal.sh`](../../scripts/utils/homelab-backup-semanal.sh)** | Snapshot local no disk3 e espelhamento remoto via rsync inteligente para o Pop!_OS. | Automático pelo cron ou manual se for fazer mudanças grandes. |
+| **[`homelab_ajuda.sh`](../../scripts/utils/homelab_ajuda.sh)** | Painel interativo com a lista formatada de todos os utilitários de diagnóstico e recuperação rápida. | Exibido automaticamente ao abrir o Web Terminal (`ttyd`) ou via comando `ajuda`. |
 
 ---
 

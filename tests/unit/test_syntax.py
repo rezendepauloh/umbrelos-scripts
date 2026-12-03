@@ -18,9 +18,11 @@ class TestBashSyntaxAndPermissions(unittest.TestCase):
     """Garante a integridade sintática e de execução de todos os scripts do repositório."""
 
     def test_01_all_bash_scripts_syntax_valid(self):
-        """Valida 'bash -n' em todos os scripts Bash em scripts/ e tests/."""
-        bash_files = sorted(glob.glob(os.path.join(SCRIPTS_DIR, '**', '*.sh'), recursive=True))
-        bash_files.extend(sorted(glob.glob(os.path.join(ROOT_DIR, 'tests', '*.sh'))))
+        """Valida 'bash -n' em todos os scripts Bash em scripts/, lib/, tests/ e setup_umbrelos.sh."""
+        bash_files = [os.path.join(ROOT_DIR, 'setup_umbrelos.sh')]
+        bash_files.extend(sorted(glob.glob(os.path.join(ROOT_DIR, 'lib', '*.sh'))))
+        bash_files.extend(sorted(glob.glob(os.path.join(SCRIPTS_DIR, '**', '*.sh'), recursive=True)))
+        bash_files.extend(sorted(glob.glob(os.path.join(ROOT_DIR, 'tests', '**', '*.sh'), recursive=True)))
 
         self.assertGreaterEqual(len(bash_files), 10, "Deveria encontrar pelo menos 10 scripts Bash.")
 
@@ -39,7 +41,8 @@ class TestBashSyntaxAndPermissions(unittest.TestCase):
 
     def test_02_all_scripts_have_shebang_and_permissions(self):
         """Verifica se os scripts possuem shebang válido (#!/usr/bin/env bash ou #!/bin/bash) e permissão de execução."""
-        bash_files = sorted(glob.glob(os.path.join(SCRIPTS_DIR, '**', '*.sh'), recursive=True))
+        bash_files = [os.path.join(ROOT_DIR, 'setup_umbrelos.sh')]
+        bash_files.extend(sorted(glob.glob(os.path.join(SCRIPTS_DIR, '**', '*.sh'), recursive=True)))
         for script in bash_files:
             rel = os.path.relpath(script, ROOT_DIR)
             with self.subTest(script=rel):
@@ -76,6 +79,16 @@ class TestBashSyntaxAndPermissions(unittest.TestCase):
                     with open(c_file, 'r', encoding='utf-8') as f:
                         lines = f.readlines()
                     self.assertGreater(len(lines), 5, f"{rel} parece vazio")
+
+    def test_04_fix_mounts_unit_script(self):
+        """Executa tests/unit/test_fix_mounts.sh para validar a persistência de bind mounts (--fix-mounts)."""
+        fix_mounts_test = os.path.join(ROOT_DIR, 'tests', 'unit', 'test_fix_mounts.sh')
+        self.assertTrue(os.path.exists(fix_mounts_test), "tests/unit/test_fix_mounts.sh deve existir.")
+        res = subprocess.run(['bash', fix_mounts_test], capture_output=True, text=True)
+        self.assertEqual(
+            res.returncode, 0,
+            f"Falha em tests/unit/test_fix_mounts.sh:\n{res.stdout}\n{res.stderr}"
+        )
 
 
 if __name__ == '__main__':

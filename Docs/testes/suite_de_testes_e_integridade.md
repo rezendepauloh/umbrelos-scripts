@@ -24,6 +24,10 @@ Garantir validações automatizadas de ponta a ponta sem intervenção manual ap
 
 A suíte está organizada no diretório [`tests/`](../../tests) com separação estrita entre testes unitários e de integração:
 
+<!-- doc-ref: tests/run_all.py::run_suite -->
+<!-- doc-ref: tests/unit/test_config_consistency.py::TestConfigAndArchitectureConsistency -->
+<!-- doc-ref: tests/unit/test_docs_governance.py::TestDocsAsCodeGovernance -->
+
 ```text
 tests/
 ├── run_all.py                      # Runner unificado Python com formatação ANSI, tempos e estatísticas
@@ -32,17 +36,20 @@ tests/
 ├── test_framework.sh               # Biblioteca core de asserções Bash e comandos remotos via SSH
 │
 ├── unit/                           # 🔧 TESTES UNITÁRIOS LOCAIS (Pop!_OS / Zero efeito colateral)
-│   ├── test_syntax.py              # Valida 'bash -n' em scripts, YAML do Compose e permissões (+x)
-│   └── test_config_consistency.py  # Valida consistência de config.env.example, UUIDs, arquitetura unificada de .env e ausência de senhas
+│   ├── test_syntax.py              # Valida 'bash -n' em scripts, YAML do Compose, permissões (+x) e test_fix_mounts.sh
+│   ├── test_config_consistency.py  # Valida consistência de config.env.example, UUIDs, arquitetura unificada de .env e ausência de senhas
+│   ├── test_docs_governance.py     # Barreira automática "Docs as Code" (índices, links, H1, env vars, doc-ref, flags CLI)
+│   └── test_fix_mounts.sh          # Validação estática da persistência de bind mounts (--fix-mounts)
 │
 └── integration/                    # 🚀 TESTES DE INTEGRAÇÃO REMOTA (Mini PC 192.168.0.8 via SSH)
-    ├── test_homelab_integration.py # Ponte Python para orquestrar os testes de infraestrutura
+    ├── test_homelab_integration.py # Ponte Python para orquestrar os testes de infraestrutura (com skipTest offline)
     ├── test_storage_and_mounts.sh  # Testes de UUIDs de hardware, montagens e ausência de duplicatas
     ├── test_samba_services.sh      # Testes de daemons (smbd/nmbd/wsdd2), chattr +i e shares SMB
     ├── test_docker_stacks.sh       # Testes da homelab_network e status dos containers
     ├── test_http_endpoints.sh      # Testes de códigos HTTP nas portas das aplicações web
     ├── test_remote_tunnels.sh      # Testes dos túneis públicos zrok v2 e VPN Tailscale
-    └── test_config_unification.sh  # Testes da unificação .env -> config.env, symlinks e compose configs sem warnings
+    ├── test_config_unification.sh  # Testes da unificação .env -> config.env, symlinks e compose configs sem warnings
+    └── test_betor_arr_hardlinks.sh # Testes do BeTor, integração Arr-Stack e suporte a hardlinks em /media
 ```
 
 ---
@@ -51,14 +58,16 @@ tests/
 
 | Módulo / Camada | Arquivo | Escopo de Validação |
 | :--- | :--- | :--- |
-| **Unitários: Sintaxe** | `unit/test_syntax.py` | Valida sintaxe de todos os scripts `.sh` via `bash -n`, verifica permissão de execução (`+x`), shebangs e integridade sintática dos arquivos `docker-compose.yml`. |
+| **Unitários: Sintaxe & Mounts** | `unit/test_syntax.py`, `unit/test_fix_mounts.sh` | Valida sintaxe de todos os scripts `.sh` via `bash -n`, verifica permissão de execução (`+x`), shebangs, integridade sintática dos arquivos `docker-compose.yml` e consistência do modo `--fix-mounts`. |
 | **Unitários: Configs & Segurança** | `unit/test_config_consistency.py` | Valida variáveis obrigatórias no `config.env.example`, confere UUIDs de hardware contra o `AGENTS.md`, varre 100% dos arquivos rastreados no Git (`git ls-files`) contra vazamento de segredos e valida blindagens Fail-Closed (`ttyd`, `zrok`), bind local (`127.0.0.1`) de proxies internos e sanitização anti-Command Injection. |
+| **Unitários: Docs as Code** | `unit/test_docs_governance.py` | Garante governança contínua da documentação: ausência de arquivos órfãos em `Docs/`, listagem de módulos/scripts/testes, integridade de links Markdown relativos, títulos `# H1`, cobertura de variáveis em `config.env.example`, validação de `<!-- doc-ref: ... -->` via AST/regex e documentação de flags CLI. |
 | **Integração: Storage** | `integration/test_storage_and_mounts.sh` | Montagem de `disk1`, `disk2`, `disk3`; correspondência exata dos UUIDs de hardware (`fc0b5d7b-...` e `490440f1-...`); ausência de montagens duplicadas `*(2)`; bind mount nativo do Jellyfin em `/home/Downloads/media`. |
 | **Integração: Samba** | `integration/test_samba_services.sh` | Status `active` para `smbd`, `nmbd` e `wsdd2`; blindagem imutável do kernel (`chattr +i` no `/etc/samba/smb.conf`); listagem e conexão real nas shares `[Compartilhado]` e `[Midia]` via `smbclient`. |
 | **Integração: Docker** | `integration/test_docker_stacks.sh` | Presença da rede Docker `homelab_network`; status `running` para Dockge, Dozzle, qBittorrent, Prowlarr, Jackett, Radarr, Sonarr, Jellyseerr, Bazarr, Karteman, Evolution API, BeTor, Diários Oficiais, Investimentos, Jellyfin, Nextcloud, Immich, Tailscale e AdGuard. |
 | **Integração: HTTP** | `integration/test_http_endpoints.sh` | Respostas HTTP válidas (`200`, `301`, `302`, `307`) nas portas dos serviços locais e auditoria de autenticação do Web Terminal `ttyd` (`:7681` -> `401` sem credenciais, `401` com senha inválida e `200` com credenciais de `config.env`). |
 | **Integração: Túneis** | `integration/test_remote_tunnels.sh` | Verifica que o painel `umbrel-paulo` permanece bloqueado (`404`), que `diarios-paulo` e `investimentos-paulo` rejeitam acesso anônimo (`401`), que os 5 túneis públicos (`cloud-paulo`, `jellyfin-paulo`, `karteman-paulo`, `diarios-paulo`, `investimentos-paulo`) respondem online e que a VPN Tailscale (`100.88.159.41`) está operacional. |
 | **Integração: Configs** | `integration/test_config_unification.sh` | Valida integridade e permissões restritas (`600`/`640`) do `/data/config.env`, presença de variáveis do Compose, symlinks dinâmicos (`.env -> /data/config.env`) e executa `docker compose config` em todas as stacks garantindo ausência de avisos de variáveis vazias. |
+| **Integração: BeTor & Hardlinks** | `integration/test_betor_arr_hardlinks.sh` | Valida workers do BeTor, integração com Prowlarr/Radarr/Sonarr/qBittorrent e mount unificado `/media` para hardlinks no `disk1`. |
 
 ---
 

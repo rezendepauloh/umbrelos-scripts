@@ -7,7 +7,7 @@ Este guia explica como atualizar de forma segura e automatizada todos os contain
 ## 1. Script Unificado de Atualização
 
 O repositório já possui o script canônico:
-- [`scripts/utils/homelab_atualizar_stacks.sh`](scripts/utils/homelab_atualizar_stacks.sh)
+- [`scripts/utils/homelab_atualizar_stacks.sh`](../../scripts/utils/homelab_atualizar_stacks.sh)
 
 Ele pode ser executado **diretamente do Pop!_OS (Desktop)** — conectando via SSH no Mini PC (`192.168.0.8`) — ou localmente no próprio servidor.
 

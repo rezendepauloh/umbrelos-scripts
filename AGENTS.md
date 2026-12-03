@@ -99,4 +99,15 @@ Gerenciadas no diretório `/home/umbrel/umbrelos-scripts/compose/`:
    - Nunca gere arquivos `.env` paralelos com subconjuntos hardcoded de variáveis. A fonte canônica da verdade é exclusivamente `/data/config.env` (servidor) e `config.env` (local).
    - No servidor, `/home/umbrel/umbrelos-scripts/.env` e as stacks centrais de infraestrutura (`management`, `arr-stack`, `betor`, `tunnels`) utilizam symlinks apontando diretamente para `/data/config.env`.
    - Scripts de orquestração (`homelab-daemon.sh`, `homelab_atualizar_stacks.sh`, `04_docker_custom_stacks.sh`, etc.) devem invocar o Compose passando explicitamente `--env-file "$ENV_FILE"`.
+7. **Governança "Docs as Code" (`tests/unit/test_docs_governance.py`):**
+   - A suíte unitária inclui barreira automática que falha imediatamente se houver: arquivos órfãos em `Docs/` (não indexados em `Docs/README.md` e `README.md`), scripts/módulos/testes não listados na documentação principal, links Markdown relativos quebrados, `.md` sem `# H1`, variáveis de configuração ausentes em `config.env.example`, referências `<!-- doc-ref: caminho/arquivo::simbolo -->` apontando para arquivos/símbolos inexistentes ou flags CLI do `setup_umbrelos.sh` não documentadas no `README.md`.
+
+### Definition of Done (DoD)
+Antes de encerrar qualquer tarefa neste repositório:
+- [ ] Aplicar permissão executável (`chmod +x`) em novos scripts `.sh`, quando aplicável.
+- [ ] Executar a suíte de testes (`python3 tests/run_all.py`) com **0 falhas e 0 erros**.
+- [ ] Se `git diff` alterou comportamento visível, verificar `rg 'doc-ref:' Docs/` e atualizar os guias impactados.
+- [ ] Conferir `git status -sb` e `git diff --stat`.
+- [ ] **Nunca executar `git commit` nem `git push` automaticamente** — sempre aguardar solicitação explícita do usuário.
+
 

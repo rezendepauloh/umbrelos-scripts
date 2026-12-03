@@ -191,7 +191,7 @@ Precisamos rodar testes práticos de ponta a ponta e validar as configurações 
 
 ## 🛡️ Diretrizes Contínuas para o Projeto
 - **Código e Scripts sempre atualizados:** Qualquer ajuste feito em tempo de execução deve ser refletido nos scripts em `scripts/*.sh` e nos arquivos `compose/**/*.yml`.
-- **Documentação sempre sincronizada:** Manter o guia [Docs/pos_instalacao_portas_e_testes.md](pos_instalacao_portas_e_testes.md) sempre atualizado.
+- **Documentação sempre sincronizada:** Manter o guia [Docs/guias/pos_instalacao_portas_e_testes.md](../guias/pos_instalacao_portas_e_testes.md) sempre atualizado.
 - **Clareza de comandos:** Sempre detalhar onde cada comando deve ser executado:
   - 💻 **No seu computador (Pop!_OS):** Comandos locais de rede, DNS e testes.
   - 🖥️ **No SSH do mini PC (`umbrel@umbrel`):** Comandos de Docker, systemd e administração de sistema.

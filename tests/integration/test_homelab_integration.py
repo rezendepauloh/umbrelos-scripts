@@ -5,6 +5,7 @@ Executa verificações remotas diretas no mini PC (192.168.0.8) ou no próprio h
 """
 
 import os
+import socket
 import subprocess
 import unittest
 
@@ -12,8 +13,46 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 TESTS_DIR = os.path.join(ROOT_DIR, 'tests')
 
 
+def _is_homelab_reachable():
+    """Retorna (True, motivo) se rodando no Mini PC ou se o host SSH estiver acessível."""
+    if (
+        socket.gethostname() == "umbrel"
+        or os.path.exists("/data/umbrel-os")
+        or os.path.exists("/data/bin/homelab-daemon.sh")
+    ):
+        return True, "local umbrelOS host"
+
+    target_host = os.environ.get("TARGET_HOST", "192.168.0.8")
+    ssh_user = os.environ.get("SSH_USER", "umbrel")
+    ssh_key = os.environ.get("SSH_KEY", os.path.expanduser("~/.ssh/id_ed25519"))
+
+    cmd = [
+        "ssh",
+        "-o", "BatchMode=yes",
+        "-o", "ConnectTimeout=2",
+        "-o", "StrictHostKeyChecking=no",
+    ]
+    if os.path.exists(ssh_key):
+        cmd.extend(["-i", ssh_key])
+    cmd.extend([f"{ssh_user}@{target_host}", "true"])
+
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=4)
+        if res.returncode == 0:
+            return True, f"SSH reachable ({ssh_user}@{target_host})"
+        return False, f"Servidor Homelab ({target_host}) inacessível via SSH neste ambiente (sandbox/CI)"
+    except Exception as exc:
+        return False, f"SSH indisponível ({exc})"
+
+
 class TestHomelabIntegration(unittest.TestCase):
     """Executa a validação de infraestrutura e conectividade no mini PC."""
+
+    @classmethod
+    def setUpClass(cls):
+        reachable, reason = _is_homelab_reachable()
+        if not reachable:
+            raise unittest.SkipTest(reason)
 
     def _run_sh_test(self, script_name):
         script_path = os.path.join(os.path.dirname(__file__), script_name)

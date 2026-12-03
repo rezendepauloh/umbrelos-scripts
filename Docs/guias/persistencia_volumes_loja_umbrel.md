@@ -4,6 +4,10 @@ Quando aplicativos oficiais da loja do umbrelOS (como **Nextcloud** e **Jellyfin
 
 Para resolver isso de forma **automática** (Opção 1) e **manual sob demanda** (Opção 3), o homelab conta com dois mecanismos integrados ao `homelab-daemon.sh`.
 
+<!-- doc-ref: scripts/daemons/homelab-daemon.sh::ensure_jellyfin_bind_mount -->
+<!-- doc-ref: scripts/daemons/homelab-daemon.sh::ensure_immich_bind_mount -->
+<!-- doc-ref: scripts/daemons/homelab-daemon.sh::ensure_nextcloud_volumes -->
+
 ---
 
 ## 1. Modo Automático (`systemd.path` Watcher)

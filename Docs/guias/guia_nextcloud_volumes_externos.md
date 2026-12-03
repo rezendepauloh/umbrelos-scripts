@@ -16,7 +16,7 @@ Como resultado, o cliente Nextcloud (Pop!_OS / Desktop / Mobile) passa a exibir:
 
 ## Como corrigir rapidamente
 
-Execute o script utilitário [fix_nextcloud_volumes.sh](scripts/utils/fix_nextcloud_volumes.sh) diretamente **no Pop!_OS** (ele detecta o ambiente e conecta via SSH automaticamente) ou **no Mini PC**:
+Execute o script utilitário [fix_nextcloud_volumes.sh](../../scripts/utils/fix_nextcloud_volumes.sh) diretamente **no Pop!_OS** (ele detecta o ambiente e conecta via SSH automaticamente) ou **no Mini PC**:
 
 ```bash
 ./scripts/utils/fix_nextcloud_volumes.sh

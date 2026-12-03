@@ -57,7 +57,7 @@ Agora sincronizamos o Prowlarr diretamente com o Radarr e Sonarr para que eles r
    - Insira credenciais se exigido pelo provedor.
    - Em **Settings ➡️ Languages**, defina os idiomas padrão para pesquisa como **Portuguese (Brazil) / pt-BR**.
    > [!NOTE]
-   > A sincronização prática de legendas e download automático ao lado dos arquivos de vídeo no `disk1` foi documentada e está registrada na Issue 4 de [Docs/issues_e_pendencias.md](issues_e_pendencias.md) para teste e homologação posterior.
+   > A sincronização prática de legendas e download automático ao lado dos arquivos de vídeo no `disk1` foi documentada e está registrada na Issue 4 de [Docs/issues/issues_e_pendencias.md](../../issues/issues_e_pendencias.md) para teste e homologação posterior.
 
 #### 4.4. Como Remover um Filme/Série Completamente (Limpeza Total)
 Se você não quiser mais um conteúdo ou desejar refazer o download do zero:

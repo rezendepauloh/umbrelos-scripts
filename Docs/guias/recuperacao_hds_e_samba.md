@@ -16,7 +16,7 @@ Quando um HD USB perde contato ou é desconectado com o servidor ligado:
 
 ## 2. Como Recuperar em 1 Clique a partir do Pop!_OS
 
-Criamos o utilitário automatizado [`recuperar_hds_remoto.sh`](/scripts/utils/recuperar_hds_remoto.sh).
+Criamos o utilitário automatizado [`recuperar_hds_remoto.sh`](../../scripts/utils/recuperar_hds_remoto.sh).
 
 ### Passo a Passo:
 
