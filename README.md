@@ -636,10 +636,11 @@ umbrelos-scripts/
 │   ├── run_all.sh             # Wrapper executável com opções --unit, --integration e --bash
 │   ├── test_framework.sh      # Biblioteca core de asserções Bash
 │   ├── README.md              # Guia completo de execução e estrutura dos testes
-│   ├── unit/                  # Testes unitários (sintaxe Bash, YAML, configs, Docs as Code e fix_mounts)
+│   ├── unit/                  # Testes unitários (sintaxe Bash, YAML, configs, versionamento, Docs as Code e fix_mounts)
 │   │   ├── test_syntax.py
 │   │   ├── test_config_consistency.py
 │   │   ├── test_docs_governance.py
+│   │   ├── test_versioning.py
 │   │   └── test_fix_mounts.sh
 │   └── integration/           # Testes de infraestrutura remota (Hardware, Samba, Docker, HTTP, Túneis)
 │       ├── test_homelab_integration.py

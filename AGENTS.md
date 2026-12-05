@@ -101,9 +101,15 @@ Gerenciadas no diretório `/home/umbrel/umbrelos-scripts/compose/`:
    - Scripts de orquestração (`homelab-daemon.sh`, `homelab_atualizar_stacks.sh`, `04_docker_custom_stacks.sh`, etc.) devem invocar o Compose passando explicitamente `--env-file "$ENV_FILE"`.
 7. **Governança "Docs as Code" (`tests/unit/test_docs_governance.py`):**
    - A suíte unitária inclui barreira automática que falha imediatamente se houver: arquivos órfãos em `Docs/` (não indexados em `Docs/README.md` e `README.md`), scripts/módulos/testes não listados na documentação principal, links Markdown relativos quebrados, `.md` sem `# H1`, variáveis de configuração ausentes em `config.env.example`, referências `<!-- doc-ref: caminho/arquivo::simbolo -->` apontando para arquivos/símbolos inexistentes ou flags CLI do `setup_umbrelos.sh` não documentadas no `README.md`.
+8. **Versionamento Semântico (`VERSION`):**
+   - Toda alteração no repositório deve incrementar o arquivo `VERSION` na raiz seguindo **SemVer (`X.Y.Z`)**:
+     - **Patch (`0.0.X`)**: correções de bug, ajustes de texto, documentação ou refatorações internas sem novos recursos.
+     - **Minor (`0.X.0`)**: nova funcionalidade compatível.
+     - **Major (`X.0.0`)**: mudança incompatível (*breaking change*) ou alteração estrutural grande.
 
 ### Definition of Done (DoD)
 Antes de encerrar qualquer tarefa neste repositório:
+- [ ] Incrementar `VERSION` seguindo SemVer (`Patch`, `Minor` ou `Major` conforme o escopo da mudança).
 - [ ] Aplicar permissão executável (`chmod +x`) em novos scripts `.sh`, quando aplicável.
 - [ ] Executar a suíte de testes (`python3 tests/run_all.py`) com **0 falhas e 0 erros**.
 - [ ] Se `git diff` alterou comportamento visível, verificar `rg 'doc-ref:' Docs/` e atualizar os guias impactados.

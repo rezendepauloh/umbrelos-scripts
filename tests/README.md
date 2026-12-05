@@ -15,6 +15,7 @@ tests/
 │   ├── test_syntax.py            # Validação de sintaxe Bash (bash -n), Compose YAML, +x e test_fix_mounts.sh
 │   ├── test_config_consistency.py# Validação de templates, AGENTS.md, UUIDs e auditoria anti-vazamento de segredos
 │   ├── test_docs_governance.py   # Barreira automática "Docs as Code" (índices, links, H1, env vars, doc-ref, flags)
+│   ├── test_versioning.py        # Valida formato SemVer de VERSION e exigência de bump em alterações funcionais
 │   ├── test_fix_mounts.sh        # Validação estática da persistência de mounts (--fix-mounts)
 │   └── test_reparar_discos.sh    # Validação de CLI e argumentos de homelab_reparar_discos.sh
 └── integration/                  # 🚀 Testes de Integração (Rodam no Mini PC via SSH ou localmente)
