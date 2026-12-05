@@ -98,11 +98,11 @@ for stack in "${STACKS[@]}"; do
         cd "$STACK_DIR"
 
         if [ "$DRY_RUN" = "true" ]; then
-            svc_imgs=$(echo "$SYSTEM_PASSWORD" | sudo -S -E docker compose --env-file "$ENV_FILE" config --format json 2>/dev/null | grep -v 'password for umbrel' | python3 -c 'import sys, json; d=json.load(sys.stdin); print("\n".join(f"{k}|{v.get(\"image\",\"\")}" for k,v in d.get("services",{}).items() if v.get("image")))' 2>/dev/null || true)
+            svc_imgs=$(echo "$SYSTEM_PASSWORD" | sudo -S -p '' -E docker compose --env-file "$ENV_FILE" config --format json 2>/dev/null | python3 -c 'import sys, json; d=json.load(sys.stdin); print("\n".join(k + "|" + v.get("image","") for k,v in d.get("services",{}).items() if v.get("image")))' 2>/dev/null || true)
             while IFS='|' read -r svc img; do
                 [ -z "$svc" ] && continue
-                local_digest=$(echo "$SYSTEM_PASSWORD" | sudo -S docker image inspect --format '{{index .RepoDigests 0}}' "$img" 2>/dev/null | grep -v 'password for umbrel' | awk -F'@' '{print $2}' | cut -c1-19 || echo "não-baixada")
-                remote_digest=$(echo "$SYSTEM_PASSWORD" | sudo -S docker manifest inspect "$img" 2>/dev/null | grep -v 'password for umbrel' | grep -m1 '"digest"' | sed -E 's/.*"digest": *"([^"]+)".*/\1/' | cut -c1-19 || true)
+                local_digest=$(echo "$SYSTEM_PASSWORD" | sudo -S -p '' docker image inspect --format '{{index .RepoDigests 0}}' "$img" 2>/dev/null | awk -F'@' '{print $2}' | cut -c1-19 || echo "não-baixada")
+                remote_digest=$(echo "$SYSTEM_PASSWORD" | sudo -S -p '' docker manifest inspect "$img" 2>/dev/null | grep -m1 '"digest"' | sed -E 's/.*"digest": *"([^"]+)".*/\1/' | cut -c1-19 || true)
                 if [ -z "$remote_digest" ]; then
                     echo -e "  \033[1;33m[?]\033[0m $svc ($img) — local: ${local_digest:-nenhuma} | remoto: inacessível"
                 elif [ "$local_digest" = "$remote_digest" ]; then

@@ -479,6 +479,7 @@ Para que você não precise de comandos complexos no terminal nem de auxílio de
 | :--- | :--- | :--- |
 | **Dashboard de Saúde** | Exibe CPU, RAM, temperatura da CPU, horas de uso e saúde SMART dos 4 discos (NVMe + 3 HDs) | `./scripts/utils/homelab_dashboard_saude.sh` |
 | **Recuperar HDs e Samba** | Desmonta montagens fantasmas após oscilação USB, remonta por UUID canônico e restaura Samba/Jellyfin | `./scripts/utils/recuperar_hds_remoto.sh` |
+| **Reparar Discos (`ext4` / I/O)** | Diagnostica erros `ext4`/`read-only` no `dmesg` e executa `fsck.ext4` seguro com remontagem por UUID | `./scripts/utils/homelab_reparar_discos.sh` |
 | **Atualizador de Stacks** | Varre as stacks Compose, baixa novas imagens e só recria os containers com novas versões | `./scripts/utils/homelab_atualizar_stacks.sh` |
 | **Faxina Docker** | Limpa imagens órfãs, volumes mortos e trunca logs excessivos (> 300MB) para liberar NVMe | `./scripts/utils/homelab_limpeza_docker.sh` |
 | **Inicializador Escalonado zrok** | Sobe os 5 túneis públicos zrok v2 com espaçamento de segurança contra rate limits da API pública | `./scripts/utils/start_zrok_tunnels.sh` |
@@ -589,7 +590,8 @@ umbrelos-scripts/
 │   │   ├── iptv_e_guia_epg_jellyfin.md           # Grade XMLTV e IPTV curado no Jellyfin
 │   │   ├── persistencia_volumes_loja_umbrel.md   # Persistência automática (--fix-mounts) de volumes
 │   │   ├── pos_instalacao_portas_e_testes.md     # Resumo de pós-instalação, portas e testes
-│   │   └── recuperacao_hds_e_samba.md            # Recuperação de HDs externos e Samba pós-queda
+│   │   ├── recuperacao_hds_e_samba.md            # Recuperação de HDs externos e Samba pós-queda
+│   │   └── reparo-discos-ext4.md                 # Diagnóstico e reparo ext4 (fsck.ext4) nos discos externos
 │   ├── issues/
 │   │   └── issues_e_pendencias.md                # Registro de issues, homologações e pendências
 │   ├── relatorios/
@@ -627,6 +629,7 @@ umbrelos-scripts/
 │       ├── homelab_verificar_dns.sh               # Verificação de resolução DNS local (*.pk.local)
 │       ├── homelab_verificar_quedas.sh            # Diagnóstico ativo de quedas, 502, OOMKilled e I/O
 │       ├── recuperar_hds_remoto.sh                # Remontagem remota de HDs e reinício do bind mount Jellyfin
+│       ├── homelab_reparar_discos.sh              # Diagnóstico e reparo ext4 (fsck.ext4) nos discos externos
 │       └── start_zrok_tunnels.sh                  # Inicialização escalonada segura dos túneis zrok v2
 ├── tests/                     # Suíte de testes automatizados (Python + Bash)
 │   ├── run_all.py             # Runner Python com saída ANSI, estatísticas e milissegundos

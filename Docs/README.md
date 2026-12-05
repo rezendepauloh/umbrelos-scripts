@@ -65,6 +65,7 @@ Docs/
 - **Como funciona o backup (disk3 + Pop!_OS) e retenção de 7 snapshots:** [Backups, Retenção e Sincronização](guias/backups_retencao_e_sincronizacao.md)
 - **Como monitorar a saúde do Mini PC:** [Guia de Autonomia e Manutenção Remota](guias/guia_autonomia_e_manutencao_remota.md#1-painel-de-saúde-do-hardware-e-discos)
 - **O que fazer se um HD sumir ou cair o cabo USB:** [Recuperação de HDs e Samba](guias/recuperacao_hds_e_samba.md)
+- **Como diagnosticar e reparar erros ext4 / I/O (`fsck.ext4`) nos discos:** [Diagnóstico e Reparo de Discos Externos](guias/reparo-discos-ext4.md)
 - **Como rodar testes de integridade:** [Suíte de Testes e Integridade](testes/suite_de_testes_e_integridade.md)
 
 ### 2. Configurações e Portas das Aplicações

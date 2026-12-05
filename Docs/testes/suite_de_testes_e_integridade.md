@@ -39,7 +39,8 @@ tests/
 │   ├── test_syntax.py              # Valida 'bash -n' em scripts, YAML do Compose, permissões (+x) e test_fix_mounts.sh
 │   ├── test_config_consistency.py  # Valida consistência de config.env.example, UUIDs, arquitetura unificada de .env e ausência de senhas
 │   ├── test_docs_governance.py     # Barreira automática "Docs as Code" (índices, links, H1, env vars, doc-ref, flags CLI)
-│   └── test_fix_mounts.sh          # Validação estática da persistência de bind mounts (--fix-mounts)
+│   ├── test_fix_mounts.sh          # Validação estática da persistência de bind mounts (--fix-mounts)
+│   └── test_reparar_discos.sh      # Validação de CLI e argumentos de homelab_reparar_discos.sh
 │
 └── integration/                    # 🚀 TESTES DE INTEGRAÇÃO REMOTA (Mini PC 192.168.0.8 via SSH)
     ├── test_homelab_integration.py # Ponte Python para orquestrar os testes de infraestrutura (com skipTest offline)
