@@ -591,7 +591,12 @@ umbrelos-scripts/
 │   │   ├── persistencia_volumes_loja_umbrel.md   # Persistência automática (--fix-mounts) de volumes
 │   │   ├── pos_instalacao_portas_e_testes.md     # Resumo de pós-instalação, portas e testes
 │   │   ├── recuperacao_hds_e_samba.md            # Recuperação de HDs externos e Samba pós-queda
-│   │   └── reparo-discos-ext4.md                 # Diagnóstico e reparo ext4 (fsck.ext4) nos discos externos
+│   │   ├── reparo-discos-ext4.md                 # Diagnóstico e reparo ext4 (fsck.ext4) nos discos externos
+│   │   ├── restauracao_tailscale_serve.md        # Restauração das rotas HTTPS do Tailscale Serve
+│   │   ├── restauracao_nginx_proxy_manager.md    # Restauração dos Proxy Hosts do Nginx Proxy Manager
+│   │   ├── restauracao_samba.md                  # Restauração do smb.conf e trava imutável do Samba
+│   │   ├── restauracao_certificados_ssl.md       # Restauração da CA local e certificados wildcard SSL
+│   │   └── restauracao_iptv_jellyfin.md          # Restauração da lista M3U de IPTV no Jellyfin
 │   ├── issues/
 │   │   └── issues_e_pendencias.md                # Registro de issues, homologações e pendências
 │   ├── relatorios/
