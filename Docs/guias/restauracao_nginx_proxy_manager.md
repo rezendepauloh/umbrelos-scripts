@@ -1,23 +1,25 @@
-# Restauração do Nginx Proxy Manager (`config/npm`)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](restauracao_nginx_proxy_manager.pt-BR.md)
 
-Este guia descreve como restaurar os arquivos de configuração dos Proxy Hosts (`config/npm/proxy_host/*.conf`) no Nginx Proxy Manager.
+# Nginx Proxy Manager Restoration (`config/npm`)
 
-## Pré-requisitos
-- Acesso SSH ao Mini PC (`umbrel@192.168.0.8`).
-- Stack `management` (container `nginx-proxy-manager`) em execução.
+This guide describes how to restore the Proxy Hosts configuration files (`config/npm/proxy_host/*.conf`) in Nginx Proxy Manager.
 
-## Passo a Passo (no Mini PC via SSH)
+## Prerequisites
+- SSH access to the Mini PC (`umbrel@192.168.0.8`).
+- `management` stack (`nginx-proxy-manager` container) running.
 
-1. Copie os arquivos `.conf` para o volume de dados do Nginx Proxy Manager (ajuste o caminho do volume caso tenha sido alterado no `compose/management/docker-compose.yml`):
+## Step by Step (on the Mini PC via SSH)
+
+1. Copy the `.conf` files to the Nginx Proxy Manager data volume (adjust the volume path if it was changed in `compose/management/docker-compose.yml`):
 ```bash
 cd /home/umbrel/umbrelos-scripts
 source /data/config.env
 echo "$SYSTEM_PASSWORD" | sudo -S cp config/npm/proxy_host/*.conf /home/umbrel/umbrelos-scripts/compose/management/npm/data/nginx/proxy_host/
 ```
 
-2. Reinicie o container do Nginx Proxy Manager para recarregar as configurações:
+2. Restart the Nginx Proxy Manager container to reload the configurations:
 ```bash
 echo "$SYSTEM_PASSWORD" | sudo -S docker restart nginx-proxy-manager
 ```
 
-3. Valide o painel administrativo em `http://192.168.0.8:81` e teste o carregamento dos domínios `*.pk.local`.
+3. Validate the admin dashboard at `http://192.168.0.8:81` and test loading the `*.pk.local` domains.

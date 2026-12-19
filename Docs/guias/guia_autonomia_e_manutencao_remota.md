@@ -1,211 +1,212 @@
-# 🛠️ Guia de Autonomia e Manutenção Remota do Homelab
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](guia_autonomia_e_manutencao_remota.pt-BR.md)
 
-> **Objetivo:** Este manual documenta a suíte de scripts executáveis desenvolvida para que você possa diagnosticar, auditar e manter o seu Mini PC (`umbrelOS`) com **100% de autonomia diretamente do seu Pop!_OS**, sem necessitar do auxílio constante de IA ou comandos manuais complexos via SSH.
+# 🛠️ Homelab Autonomy and Remote Maintenance Guide
+
+> **Objective:** This manual documents the suite of executable scripts developed so you can diagnose, audit, and maintain your Mini PC (`umbrelOS`) with **100% autonomy directly from your Pop!_OS desktop**, without needing constant AI assistance or complex manual SSH commands.
 
 ---
 
-## 📌 Visão Geral dos Utilitários em `scripts/utils/`
+## 📌 Overview of Utilities in `scripts/utils/`
 
 <!-- doc-ref: lib/common.sh::log_info -->
 <!-- doc-ref: setup_umbrelos.sh::run_all -->
 
-| Script | Função Principal | Quando Usar |
+| Script | Primary Function | When to Use |
 | :--- | :--- | :--- |
-| **[`homelab_verificar_quedas.sh`](../../scripts/utils/homelab_verificar_quedas.sh)** | Analisador ativo de quedas, portas com 502 Bad Gateway/000, containers em loop, OOMKilled e erros de I/O em discos. | Quando o Dozzle mostrar tudo 'Up' mas o app estiver inacessível, der 502 Bad Gateway ou upload travar. |
-| **[`homelab_restaurar_servicos.sh`](../../scripts/utils/homelab_restaurar_servicos.sh)** | Restaurador inteligente de containers e auto-cura de discos/bind mounts com flags `--service`, `--stack` ou `--all`. | Para reanimar o Immich, Jellyfin, Nextcloud ou qualquer stack travada sem reiniciar o mini PC. |
-| **[`homelab_dashboard_saude.sh`](../../scripts/utils/homelab_dashboard_saude.sh)** | Painel completo de CPU, memória, temperatura, horas de uso e saúde SMART dos discos. | Para acompanhar a saúde física de hardware, tempo ligado e estado dos HDs. |
-| **[`recuperar_hds_remoto.sh`](../../scripts/utils/recuperar_hds_remoto.sh)** | Desmonta montagens fantasmas com erro de I/O, remonta por UUID e restaura Samba/Jellyfin. | Quando uma pasta Samba sumir ou o cabo USB oscilar/desconectar. |
-| **[`homelab_atualizar_stacks.sh`](../../scripts/utils/homelab_atualizar_stacks.sh)** | Varre as stacks Compose, baixa novas imagens e só recria o que mudou. | Periodicamente (ex: semanalmente) para manter os apps atualizados. |
-| **[`homelab_limpeza_docker.sh`](../../scripts/utils/homelab_limpeza_docker.sh)** | Poda de imagens órfãs, containers mortos e trunca logs gigantescos do Docker. | Quando quiser liberar gigabytes de espaço no SSD NVMe. |
-| **[`homelab_auditar_zrok.sh`](../../scripts/utils/homelab_auditar_zrok.sh)** | Testa os 6 túneis zrok v2 e o Tailscale com códigos de retorno HTTP. | Antes de sair de casa para garantir que os links externos estão funcionando. |
-| **[`homelab_backup_pre_upgrade.sh`](../../scripts/utils/homelab_backup_pre_upgrade.sh)** | Snapshot completo de bancos, app-data, compose e /data no disk3 e no Pop!_OS. | Obrigatório antes de migrar versão do umbrelOS ou de apps críticos. |
-| **[`homelab_rollback.sh`](../../scripts/utils/homelab_rollback.sh)** | Restaura versão anterior do OS (Rugix A/B), bancos, app-data ou stacks. | Em caso de falha pós-update de OS ou corrupção de app/banco. |
-| **[`homelab_auditar_e_sincronizar_backups.sh`](../../scripts/utils/homelab_auditar_e_sincronizar_backups.sh)** | Compara snapshots no disk3 vs Pop!_OS, audita integridade de dumps e sincroniza via rsync com regra de retenção 7/8. | Para conferir se os backups vieram para o PC, verificar dumps de Immich/Nextcloud e sincronizar sob demanda. |
-| **[`homelab-backup-semanal.sh`](../../scripts/utils/homelab-backup-semanal.sh)** | Snapshot local no disk3 e espelhamento remoto via rsync inteligente para o Pop!_OS. | Automático pelo cron ou manual se for fazer mudanças grandes. |
-| **[`homelab_ajuda.sh`](../../scripts/utils/homelab_ajuda.sh)** | Painel interativo com a lista formatada de todos os utilitários de diagnóstico e recuperação rápida. | Exibido automaticamente ao abrir o Web Terminal (`ttyd`) ou via comando `ajuda`. |
+| **[`homelab_verificar_quedas.sh`](../../scripts/utils/homelab_verificar_quedas.sh)** | Active outage analyzer for ports returning 502 Bad Gateway/000, crash-looping containers, OOMKilled, and disk I/O errors. | When Dozzle shows everything 'Up' but the app is unreachable, returns 502 Bad Gateway, or uploads stall. |
+| **[`homelab_restaurar_servicos.sh`](../../scripts/utils/homelab_restaurar_servicos.sh)** | Smart container restorer and disk/bind-mount self-healer with `--service`, `--stack`, or `--all` flags. | To revive Immich, Jellyfin, Nextcloud, or any stuck stack without rebooting the mini PC. |
+| **[`homelab_dashboard_saude.sh`](../../scripts/utils/homelab_dashboard_saude.sh)** | Complete dashboard for CPU, memory, temperature, power-on hours, and SMART disk health. | To monitor physical hardware health, uptime, and HDD condition. |
+| **[`recuperar_hds_remoto.sh`](../../scripts/utils/recuperar_hds_remoto.sh)** | Unmounts ghost mounts with I/O errors, remounts by UUID, and restores Samba/Jellyfin. | When a Samba folder disappears or a USB cable wobbles/disconnects. |
+| **[`homelab_atualizar_stacks.sh`](../../scripts/utils/homelab_atualizar_stacks.sh)** | Scans Compose stacks, pulls new images, and only recreates what changed. | Periodically (e.g., weekly) to keep apps up to date. |
+| **[`homelab_limpeza_docker.sh`](../../scripts/utils/homelab_limpeza_docker.sh)** | Prunes dangling images, dead containers, and truncates huge Docker logs. | When you want to free gigabytes of space on the NVMe SSD. |
+| **[`homelab_auditar_zrok.sh`](../../scripts/utils/homelab_auditar_zrok.sh)** | Tests the 6 zrok v2 tunnels and Tailscale with HTTP status codes. | Before leaving home to ensure external links are working. |
+| **[`homelab_backup_pre_upgrade.sh`](../../scripts/utils/homelab_backup_pre_upgrade.sh)** | Full snapshot of databases, app-data, compose, and `/data` on `disk3` and Pop!_OS. | Mandatory before migrating umbrelOS versions or critical apps. |
+| **[`homelab_rollback.sh`](../../scripts/utils/homelab_rollback.sh)** | Restores the previous OS version (Rugix A/B), databases, app-data, or stacks. | In case of post-OS-update failure or app/database corruption. |
+| **[`homelab_auditar_e_sincronizar_backups.sh`](../../scripts/utils/homelab_auditar_e_sincronizar_backups.sh)** | Compares snapshots on `disk3` vs Pop!_OS, audits dump integrity, and syncs via rsync with 7/8 retention rule. | To verify backups reached the PC, check Immich/Nextcloud dumps, and sync on demand. |
+| **[`homelab-backup-semanal.sh`](../../scripts/utils/homelab-backup-semanal.sh)** | Local snapshot on `disk3` and remote mirroring via smart rsync to Pop!_OS. | Automatic via cron/timer or manual before making major changes. |
+| **[`homelab_ajuda.sh`](../../scripts/utils/homelab_ajuda.sh)** | Interactive dashboard with a formatted list of all diagnostic and quick-recovery utilities. | Displayed automatically when opening the Web Terminal (`ttyd`) or via the `ajuda` command. |
 
 ---
 
-## 🌐 Web Terminal Interativo (`ttyd`)
-Se você estiver longe do seu computador Pop!_OS (por exemplo, no celular, notebook da Kamila ou em outro cômodo) e precisar rodar diagnósticos ou scripts de recuperação:
+## 🌐 Interactive Web Terminal (`ttyd`)
+If you are away from your Pop!_OS computer (for example, on your phone, Kamila's laptop, or in another room) and need to run diagnostics or recovery scripts:
 
-- **URL Local:** [http://192.168.0.8:7681](http://192.168.0.8:7681)
-- **Login Seguro:** Usuário `umbrel` e a sua senha `SYSTEM_PASSWORD`.
-- **Auto-Ajuda Integrada:** Assim que você se autentica, o terminal abre na pasta `/home/umbrel/umbrelos-scripts` e executa automaticamente o guia de utilitários na tela.
-- **Atalhos no Terminal:** Digite `ajuda` ou `homelab-ajuda` a qualquer momento para rever os comandos recomendados.
+- **Local URL:** [http://192.168.0.8:7681](http://192.168.0.8:7681)
+- **Secure Login:** Username `umbrel` and your `SYSTEM_PASSWORD`.
+- **Built-in Auto-Help:** As soon as you authenticate, the terminal opens in `/home/umbrel/umbrelos-scripts` and automatically displays the utilities guide on screen.
+- **Terminal Shortcuts:** Type `ajuda` or `homelab-ajuda` at any time to review the recommended commands.
 
 ---
 
-## 🚀 Como Executar cada Utilitário a partir do Pop!_OS
+## 🚀 How to Run Each Utility from Pop!_OS
 
-Abra o seu terminal na pasta raiz do repositório:
+Open your terminal in the repository root folder:
 ```bash
 cd ~/Documentos/DevProjects/Bash/umbrelos-scripts
 ```
 
-### 1. Painel de Saúde do Hardware e Discos
+### 1. Hardware and Disk Health Dashboard
 ```bash
 ./scripts/utils/homelab_dashboard_saude.sh
 ```
-Exibe:
-- **Uptime:** Tempo de atividade contínuo e data do boot.
-- **CPU & RAM:** Carga de processamento, temperatura da CPU Intel e uso de RAM.
-- **Espaço:** Tabela com NVMe, `disk1` (Mídia), `disk2` (Nuvem/Fotos) e `disk3` (Backups).
-- **SMART:** Status (`PASSED`), horas totais ligado de cada HD e temperatura individual.
-- **Barramento USB:** Alertas caso algum cabo USB tenha sido desconectado recentemente.
-- **Containers:** Status geral dos containers Docker.
+Displays:
+- **Uptime:** Continuous uptime and boot date.
+- **CPU & RAM:** Processing load, Intel CPU temperature, and RAM usage.
+- **Space:** Table with NVMe, `disk1` (Media), `disk2` (Cloud/Photos), and `disk3` (Backups).
+- **SMART:** Status (`PASSED`), total power-on hours for each HDD, and individual temperature.
+- **USB Bus:** Alerts if any USB cable was recently disconnected.
+- **Containers:** Overall Docker container status.
 
 ---
 
-### 2. Recuperação em 1 Clique de HDs e Samba
-Se você esbarrar em algum cabo USB ou o compartilhamento de rede parecer vazio no Nautilus:
+### 2. 1-Click HDD and Samba Recovery
+If you bump a USB cable or a network share appears empty in Nautilus:
 ```bash
 ./scripts/utils/recuperar_hds_remoto.sh
 ```
-O script remonta os discos Seagate, A-DATA e Samsung pelos seus UUIDs canônicos, restabelece os bind mounts do Jellyfin e do Immich e reinicia o Samba sem você precisar reiniciar o Mini PC.
+The script remounts the Seagate, A-DATA, and Samsung drives by their canonical UUIDs, restores the Jellyfin and Immich bind mounts, and restarts Samba without requiring you to reboot the Mini PC.
 
 ---
 
-### 3. Atualizador Automático de Stacks Docker
+### 3. Automatic Docker Stack Updater
 ```bash
 ./scripts/utils/homelab_atualizar_stacks.sh
 ```
-Ele acessa as stacks `management`, `arr-stack` e `tunnels`, faz o download silencioso das imagens e recria apenas os containers que possuem versão mais nova, mantendo intactos todos os dados e bancos.
+It iterates through the `management`, `arr-stack`, and `tunnels` stacks, silently downloads images, and recreates only containers that have a newer version, keeping all data and databases intact.
 
 ---
 
-### 4. Faxina Preventiva do Docker
+### 4. Preventive Docker Cleanup
 ```bash
 ./scripts/utils/homelab_limpeza_docker.sh
 ```
-Remove resíduos de atualizações antigas do Docker e trunca logs que excedam 300 MB, recuperando espaço útil no SSD NVMe.
+Removes leftovers from old Docker updates and truncates logs exceeding 300 MB, reclaiming usable space on the NVMe SSD.
 
 ---
 
-### 5. Auditor de Acesso Remoto (zrok & Tailscale)
+### 5. Remote Access Auditor (zrok & Tailscale)
 ```bash
 ./scripts/utils/homelab_auditar_zrok.sh
 ```
-Faz o disparo instantâneo para:
-- Blindagem do Painel Umbrel (`umbrel-paulo.shares.zrok.io` -> valida que permanece `BLINDADO / FECHADO`)
+Instantly checks:
+- Umbrel Dashboard shielding (`umbrel-paulo.shares.zrok.io` -> validates that it remains `SHIELDED / CLOSED`)
 - Nextcloud (`cloud-paulo.shares.zrok.io`)
 - Jellyfin (`jellyfin-paulo.shares.zrok.io`)
 - Karteman (`karteman-paulo.shares.zrok.io`)
 - Verifica Diários (`diarios-paulo.shares.zrok.io`)
-- Investimentos (`investimentos-paulo.shares.zrok.io`)
-- Ping no IP Tailscale (`100.88.159.41`)
-Retornando em segundos se os 5 túneis públicos estão verdes `[ONLINE]` e se o painel administrativo segue protegido.
+- Personal Investments (`investimentos-paulo.shares.zrok.io`)
+- Ping to the Tailscale IP (`100.88.159.41`)
+Returning in seconds whether the 5 public tunnels are green `[ONLINE]` and whether the admin dashboard remains protected.
 
 ---
 
-### 6. Snapshot Completo Pré-Upgrade (Segurança Máxima)
-Antes de clicar em qualquer atualização de versão maior do umbrelOS (ex: 2.0.x) ou atualizações de banco de dados:
+### 6. Full Pre-Upgrade Snapshot (Maximum Safety)
+Before clicking any major umbrelOS version upgrade (e.g., 2.0.x) or database upgrades:
 ```bash
 ./scripts/utils/homelab_backup_pre_upgrade.sh
 ```
-O script executa um congelamento seguro com:
-1. Dumps SQL completos de todos os bancos (`immich_db.sql.gz`, `nextcloud_db.sql.gz`, `karteman_db.sql.gz`).
-2. Backup de todo o diretório `app-data/` dos serviços oficiais (Jellyfin, Nextcloud, Immich, etc.).
-3. Backup de todas as stacks customizadas do Docker Compose.
-4. Backup das configurações persistentes de `/data` (excluindo montagens Rugix).
-5. Backup de arquivos e diretórios compartilhados de usuários no `disk2`.
-6. Gravação imediata no **`disk3`** do Mini PC e espelhamento remoto via rede para o Pop!_OS em **`/mnt/storage_930/Backups_Homelab/pre_upgrade_<DATA>`**.
+The script performs a safe freeze with:
+1. Full SQL dumps of all databases (`immich_db.sql.gz`, `nextcloud_db.sql.gz`, `karteman_db.sql.gz`).
+2. Backup of the entire `app-data/` directory of official services (Jellyfin, Nextcloud, Immich, etc.).
+3. Backup of all custom Docker Compose stacks.
+4. Backup of persistent configurations in `/data` (excluding Rugix mounts).
+5. Backup of user files and shared directories on `disk2`.
+6. Immediate write to **`disk3`** on the Mini PC and remote mirroring over the network to Pop!_OS at **`/mnt/storage_930/Backups_Homelab/pre_upgrade_<DATE>`**.
 
 ---
 
-### 7. Rollback e Restauração em Caso de Falha
-Se uma atualização do sistema quebrar o umbrelOS ou corromper os dados de algum aplicativo:
+### 7. Rollback and Recovery in Case of Failure
+If a system update breaks umbrelOS or corrupts an application's data:
 ```bash
 ./scripts/utils/homelab_rollback.sh
 ```
-O script abre um menu interativo permitindo escolher exatamente o que restaurar:
-- **Opção 1 (Rollback de Sistema Operacional):** Alterna o slot de inicialização A/B do Rugix OS, fazendo o mini PC reiniciar imediatamente na versão anterior do umbrelOS.
-- **Opção 2 (Restauração Completa de Snapshot):** Restaura os bancos de dados, arquivos de configuração dos apps, /data e stacks a partir do snapshot salvo no `disk3`.
-- **Opção 3 (Restauração Granular de Banco):** Permite restaurar individualmente o banco do Nextcloud (MariaDB), Immich (Postgres) ou Karteman (Postgres).
-- **Opção 4 (Restauração de App Específico):** Restaura apenas a pasta de configuração de um app que deu defeito (ex: `jellyfin`, `nextcloud`, `adguard-home`, `home-assistant`).
+The script opens an interactive menu allowing you to choose exactly what to restore:
+- **Option 1 (Operating System Rollback):** Switches the Rugix OS A/B boot slot, making the mini PC immediately reboot into the previous umbrelOS version.
+- **Option 2 (Full Snapshot Restore):** Restores databases, app configuration files, `/data`, and stacks from the snapshot saved on `disk3`.
+- **Option 3 (Granular Database Restore):** Lets you individually restore the Nextcloud (MariaDB), Immich (Postgres), or Karteman (Postgres) database.
+- **Option 4 (Specific App Restore):** Restores only the configuration folder of a single broken app (e.g., `jellyfin`, `nextcloud`, `adguard-home`, `home-assistant`).
 
 ---
 
-### 8. Análise de Quedas e Diagnóstico de Serviços (502 Bad Gateway & Loopings)
-Se o Dozzle indicar que os containers estão rodando, mas ao abrir o navegador você receber **`502 Bad Gateway`**, **`Connection Refused`** ou o upload maciço de fotos/mídias travar:
+### 8. Outage Analysis and Service Diagnostics (502 Bad Gateway & Crash Loops)
+If Dozzle indicates containers are running, but opening the browser gives **`502 Bad Gateway`**, **`Connection Refused`**, or massive photo/media uploads stall:
 ```bash
 ./scripts/utils/homelab_verificar_quedas.sh
 ```
-O script audita o sistema em 4 camadas em menos de 5 segundos:
-1. **Armazenamento e I/O:** Testa a leitura real nos 3 HDs e nos bind mounts (`Downloads/media` e `immich/upload`). Detecta montagens fantasmas (quando o cabo USB oscila e o disco re-enumera de `/dev/sda` para `/dev/sdd`, deixando o container com `EIO: i/o error`).
-2. **Containers Docker:** Detecta containers em reinício contínuo (`Restarting`), mortos com erro (`ExitCode != 0`), abatidos por falta de memória RAM (`OOMKilled`) ou com healthcheck interno falho (`unhealthy`).
-3. **Auditoria de Endpoints HTTP:** Faz testes reais nas 21 portas de serviços locais e no Gateway do Umbrel, detectando códigos `502`, `503`, `504` ou portas mortas.
-4. **Inspeção de Logs dos Afetados:** Coleta automaticamente as últimas 15 linhas de erro do container com defeito e indica exatamente qual comando de restauração executar.
+The script audits the system across 4 layers in under 5 seconds:
+1. **Storage and I/O:** Tests real reads on all 3 HDDs and bind mounts (`Downloads/media` and `immich/upload`). Detects ghost mounts (when a USB cable wobbles and the disk re-enumerates from `/dev/sda` to `/dev/sdd`, leaving the container with `EIO: i/o error`).
+2. **Docker Containers:** Detects containers in continuous restart (`Restarting`), dead with error (`ExitCode != 0`), killed due to out-of-memory (`OOMKilled`), or with failing internal healthchecks (`unhealthy`).
+3. **HTTP Endpoint Audit:** Performs real tests on the 21 local service ports and the Umbrel Gateway, detecting `502`, `503`, `504` codes or dead ports.
+4. **Affected Log Inspection:** Automatically collects the last 15 error lines from the failing container and indicates the exact recovery command to run.
 
 ---
 
-### 9. Restaurador Inteligente de Serviços & Auto-Cura de Armazenamento
-Para reanimar serviços travados, reparar montagens zumbis ou restaurar o Immich/Jellyfin/Nextcloud após uploads intensos ou oscilação de cabo USB:
+### 9. Smart Service Restorer & Storage Self-Healing
+To revive stuck services, repair zombie mounts, or restore Immich/Jellyfin/Nextcloud after heavy uploads or USB cable wobbles:
 
-#### A. Modo Inteligente (Auto-Cura Automática)
+#### A. Smart Mode (Automatic Self-Healing)
 ```bash
 ./scripts/utils/homelab_restaurar_servicos.sh
 ```
-Escaneia o estado do Homelab e só mexe no que estiver realmente com problema (se apenas o Immich estiver fora, restaura apenas o Immich e suas dependências sem derrubar o resto do sistema).
+Scans the Homelab state and only touches what actually has a problem (if only Immich is down, it restores only Immich and its dependencies without taking down the rest of the system).
 
-#### B. Restauração Específica do Immich (Fotos & IA)
+#### B. Specific Immich Recovery (Photos & AI)
 ```bash
 ./scripts/utils/homelab_restaurar_servicos.sh --service immich
 ```
-Executa a cadeia completa de auto-cura do Immich:
-1. Verifica se o `disk2` está com erro de I/O e remonta por UUID se necessário.
-2. Re-aplica o bind mount de `/upload` do Immich.
-3. Reinicia os bancos de dados (`immich_postgres_1` e `immich_redis_1`).
-4. Reinicia os motores de IA e aplicação (`immich_machine-learning_1` e `immich_server_1`).
-5. Valida a API via HTTP 200 e confirma o restabelecimento do serviço.
+Runs the full Immich self-healing chain:
+1. Checks if `disk2` has an I/O error and remounts by UUID if needed.
+2. Reapplies the Immich `/upload` bind mount.
+3. Restarts the databases (`immich_postgres_1` and `immich_redis_1`).
+4. Restarts the AI and application engines (`immich_machine-learning_1` and `immich_server_1`).
+5. Validates the API via HTTP 200 and confirms service restoration.
 
-#### C. Restauração Específica do Jellyfin ou Nextcloud
+#### C. Specific Jellyfin or Nextcloud Recovery
 ```bash
-# Restaurar Servidor de Mídia Jellyfin (re-amarra bind mount de mídia no disk1)
+# Restore Jellyfin Media Server (re-attaches media bind mount on disk1)
 ./scripts/utils/homelab_restaurar_servicos.sh --service jellyfin
 
-# Restaurar Nuvem de Arquivos Nextcloud
+# Restore Nextcloud File Cloud
 ./scripts/utils/homelab_restaurar_servicos.sh --service nextcloud
 ```
 
-#### D. Reinicialização de Stacks Compose Customizadas
+#### D. Restarting Custom Compose Stacks
 ```bash
-# Recriar stack Arr (qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr)
+# Recreate Arr stack (qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr)
 ./scripts/utils/homelab_restaurar_servicos.sh --stack arr-stack
 
-# Recriar stack de Gerenciamento (Dockge, Dozzle, IT-Tools, NPM)
+# Recreate Management stack (Dockge, Dozzle, IT-Tools, NPM)
 ./scripts/utils/homelab_restaurar_servicos.sh --stack management
 
-# Recriar stack de Túneis Remotos zrok v2
+# Recreate zrok v2 Remote Tunnels stack
 ./scripts/utils/homelab_restaurar_servicos.sh --stack tunnels
 ```
 
-#### E. Restauração Geral Completa (Força Total)
+#### E. Full General Recovery (Full Force)
 ```bash
 ./scripts/utils/homelab_restaurar_servicos.sh --all
 ```
-Executa a faxina completa de desmontagem forçada (`umount -l`) de pontos zumbis, remonta os 3 HDs canônicos pelos seus UUIDs de hardware, re-aplica todos os bind mounts de mídia/fotos, reinicia Samba e todos os containers oficiais e customizados.
+Runs the full forced unmount cleanup (`umount -l`) of zombie mount points, remounts the 3 canonical HDDs by their hardware UUIDs, reapplies all media/photo bind mounts, and restarts Samba and all official and custom containers.
 
 ---
 
-### 10. Auditoria e Sincronização Sob Demanda de Backups (disk3 <-> Pop!_OS)
-Permite auditar a qualquer momento o estado dos backups, integridade dos bancos e dos dados brutos (fotos do Immich, arquivos do Nextcloud e pastas do Samba), puxando snapshots pendentes para o seu desktop:
+### 10. On-Demand Backup Audit and Synchronization (`disk3` <-> Pop!_OS)
+Allows you to audit backup status, database integrity, and raw user data (Immich photos, Nextcloud files, and Samba folders) at any time, pulling pending snapshots to your desktop:
 
 ```bash
-# 1. Apenas verificar / auditar bancos e dados brutos (sem transferir arquivos):
+# 1. Only check / audit databases and raw data (without transferring files):
 ./scripts/utils/homelab_auditar_e_sincronizar_backups.sh --check
 
-# 2. Auditar e sincronizar automaticamente todos os snapshots faltantes:
+# 2. Automatically audit and sync all missing snapshots:
 ./scripts/utils/homelab_auditar_e_sincronizar_backups.sh
 
-# 3. Forçar sincronização imediata com deduplicação e limpeza de retenção (7/8):
+# 3. Force immediate sync with deduplication and retention cleanup (7/8):
 ./scripts/utils/homelab_auditar_e_sincronizar_backups.sh --sync
 ```
 
-O que o script faz:
-1. **Compara:** Lista os snapshots existentes no Mini PC (`disk3`) e no Pop!_OS (`/mnt/storage_930/Backups_Homelab`).
-2. **Audita Bancos SQL:** Valida o tamanho e integridade dos dumps de **Immich** (`immich_db.sql.gz`), **Nextcloud** (`nextcloud_db.sql.gz`) e **Karteman** (`karteman_db.sql.gz`).
-3. **Audita Dados Brutos de Usuários:** Valida tamanho e presença de **Fotos/Vídeos do Immich** (`immich_photos/`), **Arquivos do Nextcloud** (`nextcloud_users/`) e **Pastas Compartilhadas Samba** (`shared/`), comparando com o tamanho ativo no `disk2`.
-4. **Sincronização Inteligente:** Usa `rsync` com `--link-dest` (deduplicação via hardlinks) e `sudo rsync` para transferir apenas os blocos alterados de fotos e documentos com permissões preservadas.
-5. **Política de 7/8 Snapshots:** Mantém exatamente os 7 backups mais recentes; ao sincronizar o 8º, remove automaticamente o snapshot mais antigo tanto local quanto remotamente.
-
+What the script does:
+1. **Compares:** Lists existing snapshots on the Mini PC (`disk3`) and on Pop!_OS (`/mnt/storage_930/Backups_Homelab`).
+2. **Audits SQL Databases:** Validates the size and integrity of **Immich** (`immich_db.sql.gz`), **Nextcloud** (`nextcloud_db.sql.gz`), and **Karteman** (`karteman_db.sql.gz`) dumps.
+3. **Audits Raw User Data:** Validates the size and presence of **Immich Photos/Videos** (`immich_photos/`), **Nextcloud Files** (`nextcloud_users/`), and **Samba Shared Folders** (`shared/`), comparing them against active sizes on `disk2`.
+4. **Smart Synchronization:** Uses `rsync` with `--link-dest` (hardlink deduplication) and `sudo rsync` to transfer only changed blocks of photos and documents with permissions preserved.
+5. **7/8 Snapshot Policy:** Keeps exactly the 7 most recent backups; when the 8th is synced, it automatically removes the oldest snapshot both locally and remotely.

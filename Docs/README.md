@@ -1,20 +1,22 @@
-# 📚 Documentação Técnica — Homelab umbrelOS
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](README.pt-BR.md)
 
-> Bem-vindo à central de documentação e engenharia do **Homelab umbrelOS** rodando no **Blackview MP100 Pro** (Intel Core i5-12450H, 16GB RAM DDR4, 1TB NVMe, 3TB HDs externos).
+# 📚 Technical Documentation — umbrelOS Homelab
 
-Esta pasta organiza de forma clara, modular e rastreável todos os manuais operacionais, decisões arquiteturais, relatórios de contexto, testes automatizados e pendências do sistema.
+> Welcome to the documentation and engineering hub for the **umbrelOS Homelab** running on the **Blackview MP100 Pro** (Intel Core i5-12450H, 16GB DDR4 RAM, 1TB NVMe, 3TB external HDDs).
+
+This folder organizes all operational manuals, architectural decisions, context reports, automated tests, and system pending items in a clear, modular, and traceable way.
 
 ---
 
-## 🗂️ Estrutura e Mapa de Navegação
+## 🗂️ Structure and Navigation Map
 
 ```text
 Docs/
-├── README.md                                 # Este índice central unificado
+├── README.md                                 # This unified central index (EN)
 │
-├── 📖 guias/                                 # Manuais práticos de operação, manutenção e setup
-│   ├── catalogo_servicos_e_portas/           # Catálogo modular de portas, apps e credenciais
-│   │   ├── README.md                         # Índice do catálogo de serviços
+├── 📖 guias/                                 # Practical operation, maintenance, and setup manuals
+│   ├── catalogo_servicos_e_portas/           # Modular catalog of ports, apps, and credentials
+│   │   ├── README.md                         # Service catalog index
 │   │   ├── 01_tabela_geral_portas_e_roteiro.md
 │   │   ├── 02_etapa1_fundacao_rede_samba.md
 │   │   ├── 03_etapa2_dockge_e_gerenciamento.md
@@ -23,65 +25,70 @@ Docs/
 │   │   ├── 06_etapa5_streaming_e_nuvem.md
 │   │   ├── 07_etapa5_home_assistant.md
 │   │   └── 08_dominios_npm_rotinas_e_energia.md
-│   ├── guia_autonomia_e_manutencao_remota.md # Scripts em 1 comando (Dashboard, Limpeza, Rollback)
-│   ├── atualizacao_containers_docker.md      # Atualização segura de stacks customizadas e apps da loja
-│   ├── backups_retencao_e_sincronizacao.md   # Backups no disk3, retenção (7) e sync leve no Pop!_OS
-│   ├── betor_sincronizacao.md                # Sincronização e agendamento systemd do BeTor
-│   ├── deduplicacao_hardlinks_disk1.md       # Deduplicação e hardlinks em /media no disk1
-│   ├── dns_local_e_dominios_pk_local.md      # Verificação de DNS local e domínios *.pk.local
-│   ├── fluxo_pedidos_jellyseerr_arr_betor.md # Fluxo completo Jellyseerr -> Arr-Stack -> BeTor -> Jellyfin
-│   ├── guia_nextcloud_volumes_externos.md    # Restauração de volumes externos do Nextcloud após updates
-│   ├── persistencia_volumes_loja_umbrel.md   # Persistência automática (--fix-mounts) de volumes da loja Umbrel
-│   ├── recuperacao_hds_e_samba.md            # Diagnóstico e remontagem por UUID pós-queda de energia
-│   ├── pos_instalacao_portas_e_testes.md     # Índice de transição e resumo de portas
-│   ├── acesso_mobile_android_samsung.md      # Acesso via smartphones Samsung / Android
-│   ├── iptv_e_guia_epg_jellyfin.md           # Grade XMLTV e IPTV curado para o Jellyfin
-│   ├── backup_rapido_ntfs_e_formatacao.md    # Migração inicial e particionamento ext4
-│   └── deploy_projetos_dev_coolify_npm.md    # Orquestração e deploy de stacks de desenvolvimento
+│   ├── guia_autonomia_e_manutencao_remota.md # 1-command scripts (Dashboard, Cleanup, Rollback)
+│   ├── atualizacao_containers_docker.md      # Safe updates for custom stacks and store apps
+│   ├── backups_retencao_e_sincronizacao.md   # Backups on disk3, retention (7), and lightweight Pop!_OS sync
+│   ├── betor_sincronizacao.md                # BeTor synchronization and systemd timer
+│   ├── deduplicacao_hardlinks_disk1.md       # Deduplication and hardlinks in /media on disk1
+│   ├── dns_local_e_dominios_pk_local.md      # Local DNS verification and *.pk.local domains
+│   ├── fluxo_pedidos_jellyseerr_arr_betor.md # Full Jellyseerr -> Arr-Stack -> BeTor -> Jellyfin flow
+│   ├── guia_nextcloud_volumes_externos.md    # Restoring Nextcloud external volumes after updates
+│   ├── persistencia_volumes_loja_umbrel.md   # Automatic persistence (--fix-mounts) for Umbrel store volumes
+│   ├── recuperacao_hds_e_samba.md            # Post-outage diagnostics and UUID remounting
+│   ├── reparo-discos-ext4.md                 # ext4 diagnostics and repair (fsck.ext4) on external disks
+│   ├── restauracao_tailscale_serve.md        # Restoring Tailscale Serve HTTPS routes
+│   ├── restauracao_nginx_proxy_manager.md    # Restoring Nginx Proxy Manager Proxy Hosts
+│   ├── restauracao_samba.md                  # Restoring smb.conf and Samba immutable lock
+│   ├── restauracao_certificados_ssl.md       # Restoring local CA and wildcard SSL certificates
+│   ├── restauracao_iptv_jellyfin.md          # Restoring M3U IPTV list in Jellyfin
+│   ├── pos_instalacao_portas_e_testes.md     # Transition index and ports summary
+│   ├── acesso_mobile_android_samsung.md      # Access via Samsung / Android smartphones
+│   ├── iptv_e_guia_epg_jellyfin.md           # XMLTV guide and curated IPTV for Jellyfin
+│   ├── backup_rapido_ntfs_e_formatacao.md    # Initial migration and ext4 partitioning
+│   └── deploy_projetos_dev_coolify_npm.md    # Orchestration and deployment of dev stacks
 │
-├── 🏛️ arquitetura/                           # Decisões fundamentais e topologia de engenharia
-│   ├── blindagem_falhas_energia.md           # Estratégia contra corrupção e dirty shutdowns
-│   ├── formatacao_hds_mergerfs_snapraid.md   # Razões para a arquitetura 100% nativa sem camadas virtuais
+├── 🏛️ arquitetura/                           # Core decisions and engineering topology
+│   ├── blindagem_falhas_energia.md           # Strategy against corruption and dirty shutdowns
+│   ├── formatacao_hds_mergerfs_snapraid.md   # Reasons for 100% native architecture without virtual layers
 │   ├── dns_dominios_locais_npm.md            # AdGuard Home + Nginx Proxy Manager (*.pk.local)
-│   ├── zrok_acesso_remoto.md                 # Túneis Zero-Trust públicos via zrok v2
-│   ├── cloudflare_tunnels_acesso_remoto.md   # Túneis Cloudflare alternativos
-│   └── instalacao_certificado_ssl_homelab.md # Autoridade Certificadora local (CA) e HTTPS
+│   ├── zrok_acesso_remoto.md                 # Public Zero-Trust tunnels via zrok v2
+│   ├── cloudflare_tunnels_acesso_remoto.md   # Alternative Cloudflare tunnels
+│   └── instalacao_certificado_ssl_homelab.md # Local Certificate Authority (CA) and HTTPS
 │
-├── 🧪 testes/                                # Validação e testes automatizados
-│   └── suite_de_testes_e_integridade.md      # Manual da suíte de testes (Python + Bash / Unitários + Integração)
+├── 🧪 testes/                                # Validation and automated testing
+│   └── suite_de_testes_e_integridade.md      # Test suite manual (Python + Bash / Unit + Integration)
 │
-├── 🚨 issues/                                # Registro de pendências e melhorias
-│   └── issues_e_pendencias.md                # Roadmap de homologações (BeTor, TVs, Issue 9 .env)
+├── 🚨 issues/                                # Pending items and improvements log
+│   └── issues_e_pendencias.md                # Homologation roadmap (BeTor, TVs, Issue 9 .env)
 │
-└── 📋 relatorios/                            # Histórico e registros de contexto
-    └── nova_conversa_contexto.md             # Linha do tempo e decisões acumuladas do projeto
+└── 📋 relatorios/                            # History and context records
+    └── nova_conversa_contexto.md             # Project timeline and accumulated decisions
 ```
 
 ---
 
-## 🚀 Acessos Rápidos Mais Utilizados
+## 🚀 Most Used Quick Links
 
-### 1. Rotinas Diárias e Manutenção
-- **Como funciona o backup (disk3 + Pop!_OS) e retenção de 7 snapshots:** [Backups, Retenção e Sincronização](guias/backups_retencao_e_sincronizacao.md)
-- **Como monitorar a saúde do Mini PC:** [Guia de Autonomia e Manutenção Remota](guias/guia_autonomia_e_manutencao_remota.md#1-painel-de-saúde-do-hardware-e-discos)
-- **O que fazer se um HD sumir ou cair o cabo USB:** [Recuperação de HDs e Samba](guias/recuperacao_hds_e_samba.md)
-- **Como diagnosticar e reparar erros ext4 / I/O (`fsck.ext4`) nos discos:** [Diagnóstico e Reparo de Discos Externos](guias/reparo-discos-ext4.md)
-- **Como restaurar o Tailscale Serve (`config/tailscale`):** [Restauração do Tailscale Serve](guias/restauracao_tailscale_serve.md)
-- **Como restaurar o Nginx Proxy Manager (`config/npm`):** [Restauração do Nginx Proxy Manager](guias/restauracao_nginx_proxy_manager.md)
-- **Como restaurar o Samba (`config/samba`):** [Restauração do Samba](guias/restauracao_samba.md)
-- **Como restaurar os Certificados SSL (`config/ssl`):** [Restauração dos Certificados SSL](guias/restauracao_certificados_ssl.md)
-- **Como restaurar a Lista IPTV (`config/iptv`):** [Restauração da Lista IPTV](guias/restauracao_iptv_jellyfin.md)
-- **Como rodar testes de integridade:** [Suíte de Testes e Integridade](testes/suite_de_testes_e_integridade.md)
+### 1. Daily Routines and Maintenance
+- **How backup (disk3 + Pop!_OS) and 7-snapshot retention work:** [Backups, Retention, and Synchronization](guias/backups_retencao_e_sincronizacao.md)
+- **How to monitor Mini PC health:** [Autonomy and Remote Maintenance Guide](guias/guia_autonomia_e_manutencao_remota.md)
+- **What to do if an HDD disappears or the USB cable disconnects:** [HDD and Samba Recovery](guias/recuperacao_hds_e_samba.md)
+- **How to diagnose and repair ext4 / I/O errors (`fsck.ext4`) on disks:** [External Disk Diagnostics and Repair](guias/reparo-discos-ext4.md)
+- **How to restore Tailscale Serve (`config/tailscale`):** [Tailscale Serve Restoration](guias/restauracao_tailscale_serve.md)
+- **How to restore Nginx Proxy Manager (`config/npm`):** [Nginx Proxy Manager Restoration](guias/restauracao_nginx_proxy_manager.md)
+- **How to restore Samba (`config/samba`):** [Samba Restoration](guias/restauracao_samba.md)
+- **How to restore SSL Certificates (`config/ssl`):** [SSL Certificates Restoration](guias/restauracao_certificados_ssl.md)
+- **How to restore the IPTV List (`config/iptv`):** [IPTV List Restoration](guias/restauracao_iptv_jellyfin.md)
+- **How to run integrity tests:** [Test and Integrity Suite](testes/suite_de_testes_e_integridade.md)
 
-### 2. Configurações e Portas das Aplicações
-- **Tabela de Portas e Credenciais:** [Catálogo 01 - Portas e Serviços](guias/catalogo_servicos_e_portas/01_tabela_geral_portas_e_roteiro.md)
-- **Home Assistant (Câmeras, Xiaomi, Alexa, TVs):** [Catálogo 07 - Home Assistant](guias/catalogo_servicos_e_portas/07_etapa5_home_assistant.md)
-- **Streaming e Nuvem (Jellyfin, Immich, Nextcloud):** [Catálogo 06 - Streaming e Nuvem](guias/catalogo_servicos_e_portas/06_etapa5_streaming_e_nuvem.md)
-- **Acesso Remoto Seguro Fora de Casa:** [Arquitetura de Túneis zrok v2](arquitetura/zrok_acesso_remoto.md)
+### 2. Application Settings and Ports
+- **Ports and Credentials Table:** [Catalog 01 - Ports and Services](guias/catalogo_servicos_e_portas/01_tabela_geral_portas_e_roteiro.md)
+- **Home Assistant (Cameras, Xiaomi, Alexa, TVs):** [Catalog 07 - Home Assistant](guias/catalogo_servicos_e_portas/07_etapa5_home_assistant.md)
+- **Streaming and Cloud (Jellyfin, Immich, Nextcloud):** [Catalog 06 - Streaming and Cloud](guias/catalogo_servicos_e_portas/06_etapa5_streaming_e_nuvem.md)
+- **Secure Remote Access Away from Home:** [zrok v2 Tunnel Architecture](arquitetura/zrok_acesso_remoto.md)
 
 ---
 
-## 🛡️ Princípios Canônicos do Repositório
-Para qualquer intervenção no servidor, consulte previamente as diretrizes centrais em:
-👉 **[`AGENTS.md`](../AGENTS.md)** (Topologia, senhas, IP fixo `192.168.0.8`, regras de `sudo` e Rugix OS).
-
+## 🛡️ Canonical Repository Principles
+Before any intervention on the server, consult the central guidelines in:
+👉 **[`AGENTS.md`](../AGENTS.md)** (Topology, passwords, static IP `192.168.0.8`, `sudo` rules, and Rugix OS).

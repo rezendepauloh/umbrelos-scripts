@@ -21,6 +21,7 @@ id_rsa*
 id_ed25519*
 config/ssl/
 !config/ssl/README.md
+!config/ssl/README.pt-BR.md
 !config/ssl/*.example
 
 # Volumes de dados locais das Stacks Docker

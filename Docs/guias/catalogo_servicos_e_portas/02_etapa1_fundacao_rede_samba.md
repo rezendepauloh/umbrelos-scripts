@@ -1,78 +1,80 @@
-# 🌐 Etapa 1: Fundação, Acesso Remoto, DNS e Samba
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](02_etapa1_fundacao_rede_samba.pt-BR.md)
 
-### 🔹 ETAPA 1: Fundação, Acesso Remoto e Rede Local
+# 🌐 Stage 1: Foundation, Remote Access, DNS, and Samba
 
-#### 1.1. Ativar o Tailscale (Acesso Seguro Fora de Casa)
-Como você instalou o app **Tailscale** pela **App Store do umbrelOS**, ele roda em um container próprio com interface Web dedicada na porta **8240**:
-1. Abra no navegador: `http://umbrel.local:8240` (ou clique diretamente no ícone do Tailscale no dashboard do Umbrel).
-2. Clique em **Log In** e faça a autenticação com sua conta (Google, GitHub, Microsoft ou Apple).
-3. Pronto! O mini PC aparecerá imediatamente no seu painel Tailscale (no celular ou computador remoto).
+### 🔹 STAGE 1: Foundation, Remote Access, and Local Network
 
-> **Dica (caso prefira via terminal no futuro):**
-> Para rodar comandos CLI do Tailscale que está dentro do container do Umbrel:
+#### 1.1. Enable Tailscale (Secure Access Away from Home)
+Since you installed the **Tailscale** app from the **umbrelOS App Store**, it runs in its own container with a dedicated Web interface on port **8240**:
+1. Open in your browser: `http://umbrel.local:8240` (or click directly on the Tailscale icon on the Umbrel dashboard).
+2. Click **Log In** and authenticate with your account (Google, GitHub, Microsoft, or Apple).
+3. Done! The mini PC will immediately appear in your Tailscale dashboard (on your phone or remote computer).
+
+> **Tip (if you prefer using the terminal in the future):**
+> To run CLI commands for the Tailscale instance inside Umbrel's container:
 > ```bash
 > sudo docker exec -it tailscale_web_1 tailscale status
 > ```
 
-#### 1.2. Ativar Domínios Amigáveis no AdGuard Home (`*.pk.local`)
-No painel do AdGuard Home (`http://umbrel.local:8095`):
-1. Vá em **Filtros (Filters)** ➡️ **Reescritas de DNS (DNS rewrites)**.
-2. Clique em **Adicionar reescrita de DNS**:
-   - **Nome de Domínio:** `*.pk.local`
-   - **Endereço IP:** `192.168.0.8` (IP estático fixo do mini PC).
-3. Salve. Agora qualquer subdomínio `.pk.local` vai responder pelo mini PC.
+#### 1.2. Enable Friendly Domains in AdGuard Home (`*.pk.local`)
+In the AdGuard Home panel (`http://umbrel.local:8095`):
+1. Go to **Filters** ➡️ **DNS rewrites**.
+2. Click **Add DNS rewrite**:
+   - **Domain name:** `*.pk.local`
+   - **IP address:** `192.168.0.8` (fixed static IP of the mini PC).
+3. Save. Now any `.pk.local` subdomain will resolve to the mini PC.
 
-##### 📱 Como configurar o DNS (`192.168.0.8`) nos aparelhos da casa:
+##### 📱 How to configure DNS (`192.168.0.8`) on household devices:
 
-- **Smart TV Samsung & Projetor Samsung (Tizen OS):**
-  1. No controle remoto, abra **Configurações (Settings)** ➡️ **Geral (General)** ➡️ **Rede (Network)**.
-  2. Vá em **Status da Rede (Network Status)** ➡️ **Configurações de IP (IP Settings)**.
-  3. Mude a linha **Configuração de DNS (DNS setting)** de *Obter automaticamente* para **Digitar manualmente (Enter manually)**.
-  4. No campo **Servidor DNS (DNS Server)**, digite: **`192.168.0.8`**.
-  5. Pressione OK. *(Pronto! A TV/Projetor bloqueia anúncios e encontra o Jellyfin pelo domínio `jellyfin.pk.local`)*.
+- **Samsung Smart TV & Samsung Projector (Tizen OS):**
+  1. On the remote control, open **Settings** ➡️ **General** ➡️ **Network**.
+  2. Go to **Network Status** ➡️ **IP Settings**.
+  3. Change **DNS setting** from *Get automatically* to **Enter manually**.
+  4. In the **DNS Server** field, enter: **`192.168.0.8`**.
+  5. Press OK. *(Done! The TV/Projector blocks ads and finds Jellyfin via the `jellyfin.pk.local` domain)*.
 
-- **Smartphone Android (Samsung / Xiaomi / Motorola):**
-  1. Vá em **Configurações** ➡️ **Conexões** ➡️ **Wi-Fi**.
-  2. Toque na **engrenagem ⚙️** da sua rede Wi-Fi ➡️ **Avançado** (ou ícone de lápis para editar).
-  3. Em **Definições de IP**, mude de *DHCP* para **Estático**.
-  4. Preencha **DNS 1**: **`192.168.0.8`** (e DNS 2: `1.1.1.1` como reserva) e salve.
+- **Android Smartphone (Samsung / Xiaomi / Motorola):**
+  1. Go to **Settings** ➡️ **Connections** ➡️ **Wi-Fi**.
+  2. Tap the **gear icon ⚙️** next to your Wi-Fi network ➡️ **Advanced** (or the pencil icon to edit).
+  3. Under **IP settings**, change from *DHCP* to **Static**.
+  4. Fill in **DNS 1**: **`192.168.0.8`** (and DNS 2: `1.1.1.1` as fallback) and save.
 
 - **iPhone / iPad (iOS):**
-  1. Abra **Ajustes** ➡️ **Wi-Fi** ➡️ toque no botão azul **(i)** ao lado da rede conectada.
-  2. Role até **Configurar DNS** ➡️ mude para **Manual**.
-  3. Remova os servidores antigos, clique em **Adicionar Servidor** e digite: **`192.168.0.8`**. Salve.
+  1. Open **Settings** ➡️ **Wi-Fi** ➡️ tap the blue **(i)** button next to the connected network.
+  2. Scroll down to **Configure DNS** ➡️ switch to **Manual**.
+  3. Remove the old servers, tap **Add Server**, and enter: **`192.168.0.8`**. Save.
 
-- **Computadores Windows (Notebook / Desktop):**
-  1. Vá em **Configurações** ➡️ **Rede e Internet** ➡️ **Wi-Fi** (ou *Ethernet*).
-  2. Clique em **Propriedades da rede** ➡️ em *Atribuição de servidor DNS*, clique em **Editar**.
-  3. Mude para **Manual**, ative o **IPv4** e digite no DNS Preferencial: **`192.168.0.8`**. Salve.
+- **Windows Computers (Laptop / Desktop):**
+  1. Go to **Settings** ➡️ **Network & internet** ➡️ **Wi-Fi** (or *Ethernet*).
+  2. Click **Network properties** ➡️ under *DNS server assignment*, click **Edit**.
+  3. Switch to **Manual**, enable **IPv4**, and enter in Preferred DNS: **`192.168.0.8`**. Save.
 
 - **Linux (Pop!_OS / Ubuntu):**
-  *(Já integrado no script `25_limpeza_otimizacao.sh`)*:
-  Nas configurações da conexão de rede: IPv4 DNS = `192.168.0.8`, IPv6 = Desativado, e comando `sudo resolvectl domain eno1 "~."`.
+  *(Already integrated into the `25_limpeza_otimizacao.sh` script)*:
+  In the network connection settings: IPv4 DNS = `192.168.0.8`, IPv6 = Disabled, and run `sudo resolvectl domain eno1 "~."`.
 
-#### 1.3. Primeiro Login no Nginx Proxy Manager (NPM) e Liberação da Porta 80
-1. Acesse `http://umbrel.local:81` (ou `http://192.168.0.8:81`).
-2. Login inicial:
+#### 1.3. First Login to Nginx Proxy Manager (NPM) and Opening Port 80
+1. Access `http://umbrel.local:81` (or `http://192.168.0.8:81`).
+2. Initial login:
    - Email: `admin@example.com`
-   - Senha: `changeme`
-3. Troque imediatamente o e-mail de administrador e defina sua senha definitiva.
-4. Cadastre os domínios locais amigáveis clicando em **Hosts** ➡️ **Proxy Hosts** ➡️ **Add Proxy Host** (consulte a tabela completa de domínios no **item 3** deste guia).
-   - ⚠️ **Importante:** Para o host `umbrel.pk.local`, use o **Forward Hostname**: `127.0.0.1`, Porta: `80` e marque obrigatoriamente **Websockets Support** ✅ para carregar o dashboard em tempo real!
+   - Password: `changeme`
+3. Immediately change the admin email and set your permanent password.
+4. Register the friendly local domains by clicking **Hosts** ➡️ **Proxy Hosts** ➡️ **Add Proxy Host** (see the complete table of domains in **item 3** of this guide).
+   - ⚠️ **Important:** For the `umbrel.pk.local` host, use **Forward Hostname**: `127.0.0.1`, Port: `80`, and be sure to check **Websockets Support** ✅ to load the dashboard in real time!
 
-##### 🚀 Redirecionamento da Porta 80 no iptables (Para acessar sem digitar :8088):
-O Nginx Proxy Manager escuta internamente o tráfego HTTP na porta `8088` (para não colidir com o Umbrel). Para que qualquer pessoa na sua casa digite apenas `http://dockge.pk.local` ou `http://umbrel.pk.local` **sem precisar digitar nenhuma porta**, execute este comando de redirecionamento no SSH do Umbrel:
+##### 🚀 Port 80 Redirection in iptables (To access without typing :8088):
+Nginx Proxy Manager listens internally for HTTP traffic on port `8088` (so it does not collide with Umbrel). So that anyone in your home can simply type `http://dockge.pk.local` or `http://umbrel.pk.local` **without needing to type any port**, run this redirection command over SSH on Umbrel:
 
 ```bash
-# Redirecionar requisições da porta 80 da placa de rede física para a porta 8088 do NPM
+# Redirect port 80 requests on the physical network interface to NPM port 8088
 sudo iptables -t nat -A PREROUTING -i enp1s0 -p tcp --dport 80 -j REDIRECT --to-port 8088
 ```
 
-> 💡 **Para tornar a regra permanente após reinicializações via Systemd:**
+> 💡 **To make the rule permanent across reboots via Systemd:**
 > ```bash
 > sudo bash -c 'cat << "EOF" > /etc/systemd/system/homelab-port80-redirect.service
 > [Unit]
-> Description=Redirecionamento de Porta 80 para NPM (8088)
+> Description=Port 80 Redirection to NPM (8088)
 > After=network.target docker.service
 > 
 > [Service]
@@ -88,27 +90,27 @@ sudo iptables -t nat -A PREROUTING -i enp1s0 -p tcp --dport 80 -j REDIRECT --to-
 > sudo systemctl daemon-reload
 > sudo systemctl enable --now homelab-port80-redirect.service
 > ```
-> *(Caso queira desativar no futuro, basta rodar: `sudo systemctl disable --now homelab-port80-redirect.service`)*.
+> *(If you ever want to disable it in the future, simply run: `sudo systemctl disable --now homelab-port80-redirect.service`)*.
 
-#### 1.4. Testar os Compartilhamentos Samba e Persistência do MergerFS
-No seu Pop!_OS, utilize preferencialmente o **Nautilus** (`sudo apt install nautilus gvfs-backends`), que oferece estabilidade total na escrita SMB e gerenciamento de permissões (o Cosmic Files ainda possui instabilidades de cache/gravação em conexões de rede SMB):
-Pressione `Ctrl + L` no Nautilus (ou vá em *Outros Locais* ➡️ *Conectar ao Servidor*):
-- `smb://192.168.0.8/Midia` (ou `smb://umbrel.local/Midia` - Leitura e gravação livre)
-- `smb://192.168.0.8/Compartilhado` (Pasta colaborativa Paulo e Kamila no disk2)
-- `smb://192.168.0.8/Paulo` (Pasta privada de Paulo no disk2 - autenticação exclusiva)
-- `smb://192.168.0.8/Kamila` (Pasta privada de Kamila no disk2 - autenticação exclusiva)
-- `smb://192.168.0.8/Fotos` (Fotos e Vídeos originais do Immich no disk2 - Paulo e Kamila)
-- Entre com o usuário `paulo` (ou `kamila`) e a senha definida. Ambos têm permissão completa de criação, edição e exclusão de arquivos.
+#### 1.4. Test Samba Shares and MergerFS Persistence
+On your Pop!_OS, preferably use **Nautilus** (`sudo apt install nautilus gvfs-backends`), which offers full stability for SMB writes and permission management (Cosmic Files still has cache/write instabilities over SMB network connections):
+Press `Ctrl + L` in Nautilus (or go to *Other Locations* ➡️ *Connect to Server*):
+- `smb://192.168.0.8/Midia` (or `smb://umbrel.local/Midia` - Unrestricted read and write)
+- `smb://192.168.0.8/Compartilhado` (Paulo and Kamila collaborative folder on disk2)
+- `smb://192.168.0.8/Paulo` (Paulo's private folder on disk2 - exclusive authentication)
+- `smb://192.168.0.8/Kamila` (Kamila's private folder on disk2 - exclusive authentication)
+- `smb://192.168.0.8/Fotos` (Original Immich Photos and Videos on disk2 - Paulo and Kamila)
+- Sign in with user `paulo` (or `kamila`) and the configured password. Both have full permissions to create, edit, and delete files.
 
 > [!NOTE]
-> **Persistência do MergerFS, Jellyfin e Stacks no Reboot (Hook Oficial do umbrelOS):**
-> - Como o umbrelOS utiliza sistema de arquivos base imutável (Rugix OS), o binário do **MergerFS foi gravado na partição persistente `/data/bin/mergerfs`**.
-> - Toda a orquestração de boot é gerenciada pelo **Hook Oficial de Boot do umbrelOS (`/home/umbrel/umbrel/custom-hooks/pre-start`)**, que é chamado como root pelo serviço nativo do sistema `umbrel-custom-pre-start.service`.
-> - Esse hook:
->   1. Restaura o symlink do MergerFS em `/usr/bin/mergerfs`.
->   2. Aguarda até 30s os HDs USB externos do Umbrel montarem e ativa o pool `/mnt/storage`.
->   3. Espelha `/mnt/storage/media` para `/home/umbrel/umbrel/home/Downloads/media` para o Jellyfin.
->   4. Restaura os usuários `paulo` e `kamila` e reativa o Samba lendo as senhas salvas em `/data/samba/passdb.tdb`.
->   5. Sobe todas as Stacks Customizadas (Dockge, NPM, IT-Tools, Uptime Kuma, qBittorrent, Sonarr, Radarr, BeTor) logo que o Docker estiver pronto.
+> **MergerFS, Jellyfin, and Stacks Persistence on Reboot (Official umbrelOS Hook):**
+> - Since umbrelOS uses an immutable root filesystem (Rugix OS), the **MergerFS binary was stored on the persistent partition `/data/bin/mergerfs`**.
+> - All boot orchestration is managed by the **Official umbrelOS Boot Hook (`/home/umbrel/umbrel/custom-hooks/pre-start`)**, which is called as root by the native system service `umbrel-custom-pre-start.service`.
+> - This hook:
+>   1. Restores the MergerFS symlink at `/usr/bin/mergerfs`.
+>   2. Waits up to 30s for Umbrel's external USB HDDs to mount and activates the `/mnt/storage` pool.
+>   3. Mirrors `/mnt/storage/media` to `/home/umbrel/umbrel/home/Downloads/media` for Jellyfin.
+>   4. Restores users `paulo` and `kamila` and reactivates Samba reading the passwords saved in `/data/samba/passdb.tdb`.
+>   5. Starts all Custom Stacks (Dockge, NPM, IT-Tools, Uptime Kuma, qBittorrent, Sonarr, Radarr, BeTor) as soon as Docker is ready.
 
 ---

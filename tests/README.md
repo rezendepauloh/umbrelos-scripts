@@ -1,64 +1,65 @@
-# 🧪 Suíte de Testes Automatizada — Homelab umbrelOS
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](README.pt-BR.md)
 
-Esta suíte de testes padronizada segue rigorosamente a mesma arquitetura dos projetos **Pop!_OS Workstation Setup**, **Espanso STI** e **Paulo Investimentos**, com suporte tanto para validação estática de código (unitários) quanto para integridade remota da infraestrutura (integração).
+# 🧪 Automated Test Suite — umbrelOS Homelab
+
+This standardized test suite strictly follows the same architecture as the **Pop!_OS Workstation Setup**, **Espanso STI**, and **Paulo Investimentos** projects, supporting both static code validation (unit tests) and remote infrastructure integrity checks (integration tests).
 
 ---
 
-## 📁 Estrutura de Diretórios
+## 📁 Directory Structure
 
 ```
 tests/
-├── run_all.py                    # Runner principal unificado com saída ANSI e estatísticas
-├── run_all.sh                    # Wrapper Bash com fallback automático e opções CLI
-├── test_framework.sh             # Biblioteca core de asserções Bash e comandos remotos
-├── unit/                         # 🔧 Testes Unitários (Rodam no Pop!_OS sem tocar no servidor)
-│   ├── test_syntax.py            # Validação de sintaxe Bash (bash -n), Compose YAML, +x e test_fix_mounts.sh
-│   ├── test_config_consistency.py# Validação de templates, AGENTS.md, UUIDs e auditoria anti-vazamento de segredos
-│   ├── test_docs_governance.py   # Barreira automática "Docs as Code" (índices, links, H1, env vars, doc-ref, flags)
-│   ├── test_versioning.py        # Valida formato SemVer de VERSION e exigência de bump em alterações funcionais
-│   ├── test_fix_mounts.sh        # Validação estática da persistência de mounts (--fix-mounts)
-│   └── test_reparar_discos.sh    # Validação de CLI e argumentos de homelab_reparar_discos.sh
-└── integration/                  # 🚀 Testes de Integração (Rodam no Mini PC via SSH ou localmente)
-    ├── test_homelab_integration.py # Ponte Python para orquestrar os testes de infraestrutura (skipTest offline)
-    ├── test_storage_and_mounts.sh  # Pontos de montagem disk1, disk2, disk3 e bind mounts
-    ├── test_samba_services.sh      # Daemons smbd, nmbd, wsdd2, chattr +i e shares
-    ├── test_docker_stacks.sh       # Stacks e 20+ containers Docker essenciais
-    ├── test_http_endpoints.sh      # Portas HTTP, UIs web locais e autenticação do ttyd
-    ├── test_remote_tunnels.sh      # 5 túneis públicos zrok v2, Basic Auth, bloqueio do painel e VPN Tailscale
-    ├── test_config_unification.sh  # Symlinks .env -> /data/config.env, permissões 600/640 e compose config
-    └── test_betor_arr_hardlinks.sh # BeTor, integração Arr-Stack e suporte a hardlinks em /media
+├── run_all.py                    # Unified main runner with ANSI output and statistics
+├── run_all.sh                    # Bash wrapper with automatic fallback and CLI options
+├── test_framework.sh             # Core Bash assertion library and remote command helpers
+├── unit/                         # 🔧 Unit Tests (Run on Pop!_OS without touching the server)
+│   ├── test_syntax.py            # Bash syntax validation (bash -n), Compose YAML, +x, and test_fix_mounts.sh
+│   ├── test_config_consistency.py# Template validation, AGENTS.md, UUIDs, and anti-secret-leak audit
+│   ├── test_docs_governance.py   # Automatic "Docs as Code" barrier (indexes, links, H1, env vars, doc-ref, flags, i18n)
+│   ├── test_versioning.py        # Validates VERSION SemVer format and version bump requirement on functional changes
+│   ├── test_fix_mounts.sh        # Static validation of mount persistence (--fix-mounts)
+│   └── test_reparar_discos.sh    # CLI and argument validation for homelab_reparar_discos.sh
+└── integration/                  # 🚀 Integration Tests (Run on Mini PC via SSH or locally)
+    ├── test_homelab_integration.py # Python bridge to orchestrate infrastructure tests (skipTest offline)
+    ├── test_storage_and_mounts.sh  # disk1, disk2, disk3 mount points and bind mounts
+    ├── test_samba_services.sh      # smbd, nmbd, wsdd2 daemons, chattr +i, and shares
+    ├── test_docker_stacks.sh       # Stacks and 20+ essential Docker containers
+    ├── test_http_endpoints.sh      # HTTP ports, local web UIs, and ttyd authentication
+    ├── test_remote_tunnels.sh      # 5 public zrok v2 tunnels, Basic Auth, panel block, and Tailscale VPN
+    ├── test_config_unification.sh  # .env -> /data/config.env symlinks, 600/640 permissions, and compose config
+    └── test_betor_arr_hardlinks.sh # BeTor, Arr-Stack integration, and hardlink support in /media
 ```
 
 ---
 
-## 🚀 Como Executar
+## 🚀 How to Run
 
-### 1. Executar Suíte Completa (Unitários + Integração Remota)
+### 1. Run Full Suite (Unit + Remote Integration)
 ```bash
 ./tests/run_all.sh
-# ou
+# or
 python3 tests/run_all.py
 ```
 
-### 2. Executar Apenas Testes Unitários de Código (Local / Rápido)
-Testa apenas a sintaxe de todos os scripts `.sh`, permissões, arquivos Docker Compose e arquivos de configuração, sem precisar de acesso à rede ou ao mini PC:
+### 2. Run Code Unit Tests Only (Local / Fast)
+Tests only the syntax of all `.sh` scripts, permissions, Docker Compose files, and configuration files, without needing network access or the Mini PC:
 ```bash
 ./tests/run_all.sh --unit
-# ou
+# or
 python3 tests/run_all.py --unit
 ```
 
-### 3. Executar Apenas Testes de Integração no Servidor (Remoto)
-Verifica discos, Samba, containers, portas e túneis diretamente no mini PC `192.168.0.8`:
+### 3. Run Server Integration Tests Only (Remote)
+Checks disks, Samba, containers, ports, and tunnels directly on the Mini PC `192.168.0.8`:
 ```bash
 ./tests/run_all.sh --integration
-# ou
+# or
 python3 tests/run_all.py --integration
 ```
 
-### 4. Executar no Modo Puramente Bash
-Caso queira rodar via runner tradicional Bash sem Python:
+### 4. Run in Pure Bash Mode
+If you want to run via the traditional Bash runner without Python:
 ```bash
 ./tests/run_all.sh --bash
 ```
-

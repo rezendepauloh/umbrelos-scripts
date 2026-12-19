@@ -1,120 +1,122 @@
-# Contexto Consolidado e Diretrizes de Trabalho: umbrelOS no Blackview MP100 Pro
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](nova_conversa_contexto.pt-BR.md)
 
-> **Instrução para a IA em Novo Contexto:**
-> Este documento representa o estado da arte e a verdade canônica do Homelab.
-> Leia atentamente antes de propor qualquer intervenção.
+# Consolidated Context and Working Guidelines: umbrelOS on Blackview MP100 Pro
+
+> **Instruction for AI in a New Context:**
+> This document represents the state of the art and canonical truth of the Homelab.
+> Read carefully before proposing any intervention.
 >
-> **Diretrizes obrigatórias de trabalho:**
-> 1. **Mantenha os scripts e composes sincronizados:** Qualquer alteração validada no servidor deve ser imediatamente refletida no repositório (`scripts/`, `compose/`, `config/`).
-> 2. **Instruções explícitas de terminal:** Sempre diferencie com clareza os comandos para o **Pop!_OS (Desktop)** dos comandos para o **SSH do mini PC (`umbrel@umbrel.local` / `192.168.0.8`)**.
-> 3. **Arquitetura 100% Nativa (Sem MergerFS / Sem SnapRAID):** O sistema agora opera diretamente nas montagens do umbrelOS, garantindo estabilidade e 3 TB de armazenamento útil.
+> **Mandatory working guidelines:**
+> 1. **Keep scripts and compose files synchronized:** Any change validated on the server must be immediately reflected in the repository (`scripts/`, `compose/`, `config/`).
+> 2. **Explicit terminal instructions:** Always clearly distinguish commands for **Pop!_OS (Desktop)** from commands for **Mini PC SSH (`umbrel@umbrel.local` / `192.168.0.8`)**.
+> 3. **100% Native Architecture (No MergerFS / No SnapRAID):** The system now operates directly on umbrelOS mounts, guaranteeing stability and 3 TB of usable storage.
 
 ---
 
-## 1. Hardware, Sistema e Topologia de Rede
+## 1. Hardware, System, and Network Topology
 
-- **Equipamento:** Mini PC Blackview MP100 Pro (Intel Core i5-12450H 12ª Ger, 16GB RAM DDR4, 1TB NVMe interno).
-- **Sistema Operacional:** **umbrelOS 1.x** (Debian GNU/Linux 13 trixie / Debian snapshot, sistema com raiz imutável via Rugix OS).
-- **Rede Local:**
-  - **IP Fixo do mini PC:** `192.168.0.8` (Interface `enp1s0` fixada via NetworkManager no próprio mini PC).
-  - **Limitação de Roteador (Claro Sagemcom `192.168.0.1`):** A operadora Claro bloqueia acesso administrativo HTTP/HTTPS ao roteador (`192.168.0.1`), impedindo reservas DHCP e configurações diretas de DNS no aparelho. Toda a gestão de IP fixo e DNS é garantida diretamente no mini PC e no AdGuard Home.
-  - **IP do Desktop Pop!_OS:** `192.168.0.16` (Usuário: `rezendepauloh`).
-  - **DNS Local Centralizado:** AdGuard Home (`http://192.168.0.8:8095`), wildcard `*.pk.local -> 192.168.0.8`.
-  - **Nginx Proxy Manager:** `http://192.168.0.8:81` (Porta HTTP 8088 / HTTPS 8443).
-  - **Rede Docker Compartilhada:** `homelab_network` (bridge compartilhada entre composes e apps da loja).
+- **Equipment:** Blackview MP100 Pro Mini PC (Intel Core i5-12450H 12th Gen, 16GB DDR4 RAM, 1TB internal NVMe).
+- **Operating System:** **umbrelOS 1.x** (Debian GNU/Linux 13 trixie / Debian snapshot, immutable root filesystem via Rugix OS).
+- **Local Network:**
+  - **Mini PC Static IP:** `192.168.0.8` (`enp1s0` interface pinned via NetworkManager on the mini PC itself).
+  - **Router Limitation (Claro Sagemcom `192.168.0.1`):** The ISP Claro blocks HTTP/HTTPS administrative access to the router (`192.168.0.1`), preventing DHCP reservations and direct DNS settings on the device. All static IP and DNS management is handled directly on the mini PC and AdGuard Home.
+  - **Pop!_OS Desktop IP:** `192.168.0.16` (User: `rezendepauloh`).
+  - **Centralized Local DNS:** AdGuard Home (`http://192.168.0.8:8095`), wildcard `*.pk.local -> 192.168.0.8`.
+  - **Nginx Proxy Manager:** `http://192.168.0.8:81` (HTTP Port 8088 / HTTPS 8443).
+  - **Shared Docker Network:** `homelab_network` (shared bridge between custom compose stacks and App Store apps).
 
 ---
 
-## 2. Topologia de Armazenamento Nativo (3 TB Úteis Reais)
+## 2. Native Storage Topology (3 TB Real Usable Space)
 
-Os discos são conectados via USB 3.0 e montados de forma nativa e direta pelo umbrelOS em `/home/umbrel/umbrel/external/`:
+Drives are connected via USB 3.0 and mounted natively and directly by umbrelOS at `/home/umbrel/umbrel/external/`:
 
-| Rótulo / Ponto de Montagem | Disco Físico | UUID | Função Principal | Serviços Conectados |
+| Label / Mount Point | Physical Disk | UUID | Primary Role | Connected Services |
 | :--- | :--- | :--- | :--- | :--- |
-| **`disk1`** (`.../external/disk1`) | 1TB Seagate ext4 | `fc0b5d7b-1706-4461-9e1e-9d3f61e7bab0` | **Mídia & Torrents** | Jellyfin (`/media`), Radarr, Sonarr, qBittorrent |
-| **`disk2`** (`.../external/disk2`) | 1TB A-DATA ext4 | `490440f1-8f2e-41fd-bc27-00632adec790` | **Nuvem & Usuários** | Nextcloud ("Meus Arquivos", "Compartilhado"), Samba, Immich |
-| **`disk3`** (`.../external/disk3`) | 1TB Samsung ext4 | `e106affb-35da-4e93-a92d-e1ef5df32bb5` | **Backups Locais** | Backups locais, dumps de contingência |
+| **`disk1`** (`.../external/disk1`) | 1TB Seagate ext4 | `fc0b5d7b-1706-4461-9e1e-9d3f61e7bab0` | **Media & Torrents** | Jellyfin (`/media`), Radarr, Sonarr, qBittorrent |
+| **`disk2`** (`.../external/disk2`) | 1TB A-DATA ext4 | `490440f1-8f2e-41fd-bc27-00632adec790` | **Cloud & Users** | Nextcloud ("Meus Arquivos", "Compartilhado"), Samba, Immich |
+| **`disk3`** (`.../external/disk3`) | 1TB Samsung ext4 | `e106affb-35da-4e93-a92d-e1ef5df32bb5` | **Local Backups** | Local backups, contingency dumps |
 
-- **Mapeamento Jellyfin:** Bind mount direto `/home/umbrel/umbrel/external/disk1/media -> /home/umbrel/umbrel/home/Downloads/media`.
-- **Mapeamento Nextcloud:** Volumes montados diretamente em `/storage/users` e `/storage/shared` no `app-data/nextcloud/docker-compose.yml`.
-
----
-
-## 3. Estado Atual dos Serviços e O que Já Foi Validado ✅
-
-1. **Jellyfin:** 
-   - 100% operacional lendo do `disk1`. Todos os episódios de séries tocam perfeitamente sem falhas.
-2. **Nextcloud:** 
-   - Volumes apontando diretamente para o `disk2`. Pastas "Meus Arquivos" e "Compartilhado" operacionais.
-3. **Servidor Samba:** 
-   - **100% Homologado e Estável!** 🚀
-   - Arquivo canônico em `/data/samba/smb.conf` e credenciais em `/data/samba/passdb.tdb`.
-   - Compartilhamentos ativos: `[Paulo]`, `[Kamila]`, `[Compartilhado]` (no `disk2`) e `[Midia]` (no `disk1`).
-   - Blindagem dupla pós-boot implementada no daemon, evitando que o umbrelOS derrube o serviço ou sobrescreva o `smb.conf`.
-4. **Boot Autônomo e Orquestração (100% Resolvido):**
-   - Hook de pre-start ativa o daemon independente `/data/bin/homelab-daemon.sh`.
-   - Redes Docker customizadas corrigidas com `external: true` na `homelab_network`.
-   - 100% das 36 aplicações (nativas e customizadas) sobem automaticamente após reinicialização a frio.
-5. **Estratégia de Backup Externo (Desktop Pop!_OS - Regra 3-2-1):**
-   - Chave SSH configurada sem senha entre Umbrel e Pop!_OS (`rezendepauloh@192.168.0.16`).
-   - Destino: `/mnt/storage_930/Backups_Homelab/` (mantém últimos 7 backups).
-   - Script instalado em `/data/bin/backup-para-popos.sh`.
-6. **Arr-Stack e Armazenamento Físico de Mídias (100% Homologado):** 🚀
-   - Compose da `arr-stack` apontando nativamente para o `disk1` (sem MergerFS).
-   - Jellyseerr atualizado para a versão moderna oficial **`v3.4.1` (Seerr)**.
-   - Fuso horário configurado para `America/Campo_Grande` (UTC-4).
-   - Fluxo completo de download e importação validado: `The Housemaid (2025)` baixado pelo qBittorrent e importado pelo Radarr para `/home/umbrel/umbrel/external/disk1/media/movies/`.
-7. **Repositório Git Blindado e Código Desacoplado (100% Concluído):** 🔒
-   - Auditoria de segurança completa antes do primeiro commit.
-   - `.gitignore` robusto protegendo `config.env`, `.env`, `config/samba/smb.conf`, chaves SSH/certificados, logs e pastas `data/` de containers.
-   - Modelos limpos e sanitizados criados: `config.env.example` e `config/samba/smb.conf.example`.
-   - Removido todo e qualquer dado *hardcoded* dos scripts (`03_samba_setup.sh`, `homelab-daemon.sh`, `02_storage_setup.sh`, `06_backup_popos.sh`). O sistema consome dinamicamente as variáveis de `/data/config.env` ou `config.env`.
-   - Links da documentação corrigidos para caminhos relativos em Markdown.
-
-8. **Nextcloud 100% Homologado & Multiplataforma:** ☁️
-   - Volumes mapeados com persistência no `disk2` (`/storage/users`, `/storage/shared`).
-   - Acesso móvel e desktop via Tailscale (`trusted_domains` e `trusted_proxies`) 100% operacional.
-   - Rotina de auto-injeção de volumes implementada no daemon para resistir a updates da loja do Umbrel.
-   - Procedimento de reset/recuperação de senhas homologado via CLI (`occ user:resetpassword`).
-9. **Dockge & Dozzle 100% Operacionais:** 📊
-   - Dockge (`:5001`) gerenciando perfeitamente as stacks `management`, `arr-stack` e `betor`.
-   - Dozzle (`:8888`) homologado para streaming em tempo real de logs e métricas de consumo de memória/CPU de todos os containers.
-10. **Blindagem Contra Quedas de Energia & Suíte de Testes Automatizada:** 🛡️
-   - O homelab foi blindado e testado com reinicialização real a frio: os 3 HDs externos sobem por UUID em 1s sem pastas duplicadas `*(2)`.
-   - Samba protegido com atributo imutável (`chattr +i`) contra sobrescrita do `umbreld`.
-   - Suíte de testes automatizada em Bash desenvolvida em `tests/run_all.sh` com 56 asserções cobrindo discos, rede, Samba, Docker e portas HTTP.
+- **Jellyfin Mapping:** Direct bind mount `/home/umbrel/umbrel/external/disk1/media -> /home/umbrel/umbrel/home/Downloads/media`.
+- **Nextcloud Mapping:** Volumes mounted directly at `/storage/users` and `/storage/shared` in `app-data/nextcloud/docker-compose.yml`.
 
 ---
 
-## 4. Foco Prioritário da Nova Conversa: Immich (Google Fotos Auto-Hospedado & Backup Mobile) 🎯
+## 3. Current State of Services and What Has Been Validated ✅
 
-### 🚨 Prioridade 1: Configuração, Armazenamento no `disk2` e Backup Celular
-- **Objetivo:** Estabelecer a central de backup de fotos e vídeos da família (substituindo Google Fotos e iCloud) através do **Immich**, garantindo:
-  1. **Armazenamento no HD Externo (`disk2/immich`):** Garantir que os uploads, miniaturas e vídeos codificados sejam salvos no `disk2` com persistência blindada no `homelab-daemon.sh` contra atualizações da App Store do Umbrel.
-  2. **Contas e Compartilhamento:** Criar o usuário Admin (`Paulo`), a conta de usuária (`Kamila`) e configurar o recurso de **Partner Sharing** (Compartilhamento de Parceiro com linha do tempo integrada).
-  3. **Conexão Mobile (Android / iOS):** Configurar o aplicativo oficial do Immich nos smartphones com backup em segundo plano ativo tanto via Wi-Fi doméstico (`fotos.pk.local` / `192.168.0.8:2283`) quanto via **Tailscale** fora de casa.
-  4. **Aceleração de Machine Learning:** Validar o container `immich_machine-learning_1` para reconhecimento facial e busca semântica em português (CLIP/Smart Search).
+1. **Jellyfin:**
+   - 100% operational reading from `disk1`. All TV show episodes play smoothly without errors.
+2. **Nextcloud:**
+   - Volumes pointing directly to `disk2`. "Meus Arquivos" and "Compartilhado" folders operational.
+3. **Samba Server:**
+   - **100% Validated and Stable!** 🚀
+   - Canonical file at `/data/samba/smb.conf` and credentials at `/data/samba/passdb.tdb`.
+   - Active shares: `[Paulo]`, `[Kamila]`, `[Compartilhado]` (on `disk2`) and `[Midia]` (on `disk1`).
+   - Double post-boot hardening implemented in the daemon, preventing umbrelOS from stopping the service or overwriting `smb.conf`.
+4. **Autonomous Boot and Orchestration (100% Resolved):**
+   - Pre-start hook activates the independent daemon `/data/bin/homelab-daemon.sh`.
+   - Custom Docker networks fixed with `external: true` on `homelab_network`.
+   - 100% of the 36 applications (native and custom) start automatically after a cold reboot.
+5. **External Backup Strategy (Pop!_OS Desktop - 3-2-1 Rule):**
+   - Passwordless SSH key configured between Umbrel and Pop!_OS (`rezendepauloh@192.168.0.16`).
+   - Destination: `/mnt/storage_930/Backups_Homelab/` (retains last 7 backups).
+   - Script installed at `/data/bin/backup-para-popos.sh`.
+6. **Arr-Stack and Physical Media Storage (100% Validated):** 🚀
+   - `arr-stack` Compose pointing natively to `disk1` (no MergerFS).
+   - Jellyseerr updated to the modern official version **`v3.4.1` (Seerr)**.
+   - Timezone set to `America/Campo_Grande` (UTC-4).
+   - Full download and import flow validated: `The Housemaid (2025)` downloaded by qBittorrent and imported by Radarr into `/home/umbrel/umbrel/external/disk1/media/movies/`.
+7. **Hardened Git Repository and Decoupled Code (100% Completed):** 🔒
+   - Full security audit prior to the initial commit.
+   - Robust `.gitignore` protecting `config.env`, `.env`, `config/samba/smb.conf`, SSH keys/certificates, logs, and container `data/` directories.
+   - Clean, sanitized templates created: `config.env.example` and `config/samba/smb.conf.example`.
+   - All *hardcoded* data removed from scripts (`03_samba_setup.sh`, `homelab-daemon.sh`, `02_storage_setup.sh`, `06_backup_popos.sh`). The system dynamically consumes variables from `/data/config.env` or `config.env`.
+   - Documentation links fixed to relative Markdown paths.
 
-- **Status Atual dos Containers do Immich no Homelab:**
-  - `immich_server_1`: Saudável (Porta `2283`)
-  - `immich_machine-learning_1`: Saudável (Porta `3003`)
-  - `immich_postgres_1`: Saudável (Vectorchord + pgvectors)
-  - `immich_redis_1` & `immich_app_proxy_1`: Saudáveis e operacionais
+8. **Nextcloud 100% Validated & Cross-Platform:** ☁️
+   - Volumes mapped with persistence on `disk2` (`/storage/users`, `/storage/shared`).
+   - Mobile and desktop access via Tailscale (`trusted_domains` and `trusted_proxies`) 100% operational.
+   - Volume auto-reinjection routine implemented in the daemon to survive Umbrel App Store updates.
+   - Password reset/recovery procedure validated via CLI (`occ user:resetpassword`).
+9. **Dockge & Dozzle 100% Operational:** 📊
+   - Dockge (`:5001`) cleanly managing the `management`, `arr-stack`, and `betor` stacks.
+   - Dozzle (`:8888`) validated for real-time log streaming and memory/CPU usage metrics across all containers.
+10. **Power Outage Hardening & Automated Test Suite:** 🛡️
+    - The homelab was hardened and tested with a real cold reboot: all 3 external HDDs mount by UUID in 1s with no duplicate `*(2)` folders.
+    - Samba protected with immutable attribute (`chattr +i`) against `umbreld` overwrites.
+    - Automated Bash test suite developed in `tests/run_all.sh` with 56 assertions covering disks, network, Samba, Docker, and HTTP ports.
 
 ---
 
-## 5. Roteiro de Comandos para Diagnóstico Imediato
+## 4. Priority Focus for the New Conversation: Immich (Self-Hosted Google Photos & Mobile Backup) 🎯
 
-Ao iniciar a nova conversa sobre o Immich, execute no terminal do seu Pop!_OS:
+### 🚨 Priority 1: Setup, Storage on `disk2`, and Mobile Backup
+- **Goal:** Establish the family photo and video backup hub (replacing Google Photos and iCloud) via **Immich**, ensuring:
+  1. **External HDD Storage (`disk2/immich`):** Ensure uploads, thumbnails, and encoded videos are saved on `disk2` with hardened persistence in `homelab-daemon.sh` against Umbrel App Store updates.
+  2. **Accounts and Sharing:** Create the Admin user (`Paulo`), user account (`Kamila`), and configure **Partner Sharing** (integrated partner timeline).
+  3. **Mobile Connection (Android / iOS):** Configure the official Immich app on smartphones with background backup active over both home Wi-Fi (`fotos.pk.local` / `192.168.0.8:2283`) and **Tailscale** away from home.
+  4. **Machine Learning Acceleration:** Validate the `immich_machine-learning_1` container for facial recognition and Portuguese semantic search (CLIP/Smart Search).
+
+- **Current Status of Immich Containers in the Homelab:**
+  - `immich_server_1`: Healthy (Port `2283`)
+  - `immich_machine-learning_1`: Healthy (Port `3003`)
+  - `immich_postgres_1`: Healthy (Vectorchord + pgvectors)
+  - `immich_redis_1` & `immich_app_proxy_1`: Healthy and operational
+
+---
+
+## 5. Immediate Diagnostic Command Script
+
+When starting the new conversation about Immich, run in your Pop!_OS terminal:
 
 ```bash
-# 1. Rodar a suíte de testes de integridade para confirmar 100% de saúde do Homelab
+# 1. Run the integrity test suite to confirm 100% Homelab health
 cd ~/Documentos/DevProjects/Bash/umbrelos-scripts
 ./tests/run_all.sh
 
-# 2. Conferir status dos containers do Immich no mini PC
+# 2. Check Immich container status on the mini PC
 ssh -i ~/.ssh/id_ed25519 umbrel@192.168.0.8 "sudo docker ps --filter 'name=immich' --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'"
 
-# 3. Verificar permissões e armazenamento da pasta do Immich no disk2
+# 3. Check permissions and storage of the Immich folder on disk2
 ssh -i ~/.ssh/id_ed25519 umbrel@192.168.0.8 "ls -la /home/umbrel/umbrel/external/disk2/immich"
 ```

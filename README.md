@@ -1,3 +1,5 @@
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](README.pt-BR.md)
+
 # 🚀 umbrelOS Homelab Setup Suite
 
 [![umbrelOS](https://img.shields.io/badge/umbrelOS-v2.x-blue.svg)](https://umbrel.com)
@@ -5,134 +7,134 @@
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](#)
 
-> Guia passo a passo completo e suíte de automação pós-instalação idempotente para transformar o **Mini PC Blackview MP100 Pro (Intel Core i5-12450H / 16GB RAM / 1TB NVMe)** em uma central de Homelab poderosa, silenciosa e com armazenamento distribuído (NVMe + HDs Externos).
+> Complete step-by-step guide and idempotent post-installation automation suite to transform the **Blackview MP100 Pro Mini PC (Intel Core i5-12450H / 16GB RAM / 1TB NVMe)** into a powerful, silent Homelab hub with distributed storage (NVMe + External HDDs).
 
 ---
 
-## 📋 Sumário
-1. [Visão Geral do Homelab](#-visão-geral-do-homelab)
-2. [Arquitetura de Armazenamento e Serviços](#-arquitetura-de-armazenamento-e-serviços)
-3. [Guia Passo a Passo: Do Zero ao Homelab Operacional](#-guia-passo-a-passo-do-zero-ao-homelab-operacional)
-   - [Fase 1: Download e Preparação do Pendrive Bootável](#fase-1-download-e-preparação-do-pendrive-bootável)
-   - [Fase 2: Instalação no Blackview MP100 Pro (Clonagem para o NVMe)](#fase-2-instalação-no-blackview-mp100-pro-clonando-para-o-ssd-nvme-de-1tb)
-   - [Fase 3: Primeiro Acesso e Configuração Inicial (Onboarding)](#fase-3-primeiro-acesso-e-configuração-inicial-onboarding)
-   - [Fase 4: Instalação dos Apps Oficiais na App Store do umbrelOS](#fase-4-instalação-dos-apps-oficiais-na-app-store-do-umbrelos)
-   - [Fase 5: Preparação dos 3 HDs Externos (MergerFS + SnapRAID)](#fase-5-preparação-dos-3-hds-externos-mergerfs--snapraid)
-   - [Fase 6: Envio dos Scripts e Execução da Automação no Mini PC](#fase-6-envio-dos-scripts-e-execução-da-automação-no-mini-pc)
-   - [Fase 7: Configuração dos Domínios Amigáveis Locais (*.pk.local)](#fase-7-configuração-dos-domínios-amigáveis-locais-pklocal)
-4. [Configuração dos Serviços e Integrações](#-configuração-dos-serviços-e-integrações)
-   - [Immich (Fotos) e Nextcloud (Nuvem Pessoal)](#immich-fotos-e-nextcloud-nuvem-pessoal)
-   - [Jellyfin (Quick Sync) + Stack Arr + qBittorrent](#jellyfin-quick-sync--stack-arr--qbittorrent)
-   - [Home Assistant e Dispositivos Inteligentes](#home-assistant-e-dispositivos-inteligentes)
-   - [Compartilhamentos Samba na Rede Local (Windows / Linux / Smart TVs)](#compartilhamentos-samba-na-rede-local-windows--linux--smart-tvs)
-   - [Acesso Remoto Seguro (Tailscale & zrok) e Bloqueio de Anúncios (AdGuard Home)](#acesso-remoto-seguro-tailscale--zrok-e-bloqueio-de-anúncios-adguard-home)
-5. [Gerenciamento e Monitoramento (Dockge, Uptime Kuma, IT-Tools)](#-gerenciamento-e-monitoramento)
-6. [Blindagem Contra Falhas de Energia (Crash-Resilience Sem Nobreak)](#-blindagem-contra-falhas-de-energia)
-7. [🧪 Suíte Unificada de Testes e Integridade](#-suíte-unificada-de-testes-e-integridade)
-8. [Tabela de Portas e Serviços](#-tabela-de-portas-e-serviços)
+## 📋 Table of Contents
+1. [Homelab Overview](#-homelab-overview)
+2. [Storage and Services Architecture](#-storage-and-services-architecture)
+3. [Step-by-Step Guide: From Scratch to Operational Homelab](#-step-by-step-guide-from-scratch-to-operational-homelab)
+   - [Phase 1: Downloading and Preparing the Bootable USB Drive](#phase-1-downloading-and-preparing-the-bootable-usb-drive)
+   - [Phase 2: Installation on the Blackview MP100 Pro (Cloning to the 1TB NVMe SSD)](#phase-2-installation-on-the-blackview-mp100-pro-cloning-to-the-1tb-nvme-ssd)
+   - [Phase 3: First Access and Initial Setup (Onboarding)](#phase-3-first-access-and-initial-setup-onboarding)
+   - [Phase 4: Installing Official Apps from the umbrelOS App Store](#phase-4-installing-official-apps-from-the-umbrelos-app-store)
+   - [Phase 5: Preparing the 3 Native External HDDs (3 TB Real Usable Space)](#phase-5-preparing-the-3-native-external-hdds-3-tb-real-usable-space)
+   - [Phase 6: Copying Scripts and Running Automation on the Mini PC](#phase-6-copying-scripts-and-running-automation-on-the-mini-pc)
+   - [Phase 7: Configuring Local Friendly Domains (*.pk.local)](#phase-7-configuring-local-friendly-domains-pklocal)
+4. [Service Configuration and Integrations](#-service-configuration-and-integrations)
+   - [Immich (Photos) and Nextcloud (Personal Cloud)](#immich-photos-and-nextcloud-personal-cloud)
+   - [Jellyfin (Quick Sync) + Arr-Stack + qBittorrent](#jellyfin-quick-sync--arr-stack--qbittorrent)
+   - [Home Assistant and Smart Devices](#home-assistant-and-smart-devices)
+   - [Samba Shares on Local Network (Windows / Linux / Smart TVs)](#samba-shares-on-local-network-windows--linux--smart-tvs)
+   - [Secure Remote Access (Tailscale & zrok) and Ad Blocking (AdGuard Home)](#secure-remote-access-tailscale--zrok-and-ad-blocking-adguard-home)
+5. [Management and Monitoring (Dockge, Uptime Kuma, IT-Tools)](#-management-and-monitoring)
+6. [Power Outage Hardening (Crash-Resilience Without UPS)](#-power-outage-hardening-crash-resilience-without-ups)
+7. [🧪 Unified Test and Integrity Suite](#-unified-test-and-integrity-suite)
+8. [Ports and Services Table](#-ports-and-services-table)
 
 ---
 
-## 🌟 Visão Geral do Homelab
+## 🌟 Homelab Overview
 
-O **Blackview MP100 Pro** foi projetado com especificações ideais para homelabs modernos:
-- **Processador**: Intel Core i5-12450H (8 núcleos, 12 threads até 4.4GHz).
-- **GPU Integrada**: Intel UHD Graphics com **Intel Quick Sync Video** (decodificação/transcodificação de vídeo em tempo real por hardware).
-- **Memória**: 16 GB DDR4.
-- **Armazenamento Interno**: 1 TB NVMe SSD M.2 (I/O de alta performance).
-- **Armazenamento Externo**: 2 ou 3 HDs Externos USB (armazenamento em massa para filmes, séries, backups, uploads pesados do Immich e Nextcloud).
+The **Blackview MP100 Pro** was designed with ideal specifications for modern homelabs:
+- **Processor**: Intel Core i5-12450H (8 cores, 12 threads up to 4.4GHz).
+- **Integrated GPU**: Intel UHD Graphics with **Intel Quick Sync Video** (real-time hardware video decoding/transcoding).
+- **Memory**: 16 GB DDR4.
+- **Internal Storage**: 1 TB NVMe M.2 SSD (high-performance I/O).
+- **External Storage**: 2 or 3 External USB HDDs (bulk storage for movies, series, backups, heavy Immich and Nextcloud uploads).
 
 ---
 
-## 🏗️ Arquitetura de Armazenamento e Serviços
+## 🏗️ Storage and Services Architecture
 
 ```
 +--------------------------------------------------------------------------------+
 |                        MINI PC BLACKVIEW MP100 PRO                             |
 |                                                                                |
 |  [ 1TB NVMe SSD ]                                                              |
-|  ├── umbrelOS 1.x (Sistema Operacional base Debian)                            |
-|  ├── Docker Containers & Volumes de Configuração                               |
-|  └── Bancos de Dados de Alta Performance:                                      |
+|  ├── umbrelOS 1.x (Debian-based Operating System)                              |
+|  ├── Docker Containers & Configuration Volumes                                 |
+|  └── High-Performance Databases:                                               |
 |      ├── PostgreSQL (Immich & Nextcloud)                                       |
-|      └── SQLite / Bases de Catálogo (Jellyfin, Home Assistant)                 |
+|      └── SQLite / Catalog Databases (Jellyfin, Home Assistant)                 |
 |                                                                                |
-|  [ 3x HDs Externos USB Nativos (3 TB Úteis Reais) ]                             |
+|  [ 3x Native External USB HDDs (3 TB Real Usable Space) ]                      |
 |  ├── disk1 (/home/umbrel/umbrel/external/disk1 - 1TB Seagate):                 |
-|  │   └── media/ (movies, series, music, torrents) -> Jellyfin & Arr-Stack       |
+|  │   └── media/ (movies, series, music, torrents) -> Jellyfin & Arr-Stack      |
 |  ├── disk2 (/home/umbrel/umbrel/external/disk2 - 1TB A-DATA):                  |
-|  │   ├── users/ (paulo, kamila) -> Samba Pessoal & Nextcloud "Meus Arquivos"   |
-|  │   ├── shared/                -> Samba & Nextcloud "Compartilhado"            |
-|  │   └── immich/upload/         -> Fotos & Vídeos (Samba [Fotos] e Immich)      |
+|  │   ├── users/ (paulo, kamila) -> Personal Samba & Nextcloud "My Files"       |
+|  │   ├── shared/                -> Samba & Nextcloud "Shared"                  |
+|  │   └── immich/upload/         -> Photos & Videos (Samba [Fotos] & Immich)    |
 |  └── disk3 (/home/umbrel/umbrel/external/disk3 - 1TB Samsung):                 |
-|      └── backups/               -> Backups locais de contingência               |
+|      └── backups/               -> Local contingency backups                   |
 |                                                                                |
-|  [ Estratégia de Backup Externo Automatizado (Regra 3-2-1) ]                   |
-|  └── Cron diário -> rsync SSH -> Desktop Pop!_OS (/mnt/storage_930)            |
-|      (Ping inteligente, dumps de bancos .sql.gz, retenção de 7 dias)           |
+|  [ Automated External Backup Strategy (3-2-1 Rule) ]                           |
+|  └── Daily cron -> rsync SSH -> Pop!_OS Desktop (/mnt/storage_930)             |
+|      (Smart ping, .sql.gz DB dumps, 7-day retention)                           |
 +--------------------------------------------------------------------------------+
 ```
 
 ---
 
-## 📖 Guia Passo a Passo: Do Zero ao Homelab Operacional
+## 📖 Step-by-Step Guide: From Scratch to Operational Homelab
 
-### Fase 1: Download e Preparação do Pendrive Bootável
+### Phase 1: Downloading and Preparing the Bootable USB Drive
 
-1. **Download da Imagem do umbrelOS**:
-   - Acesse o site oficial ou repositório do umbrelOS: [umbrel.com](https://umbrel.com).
-   - O arquivo baixado para PCs x86_64 é compactado: `umbrelos-amd64.img.xz`.
+1. **Download the umbrelOS Image**:
+   - Visit the official umbrelOS website or repository: [umbrel.com](https://umbrel.com).
+   - The downloaded file for x86_64 PCs is compressed: `umbrelos-amd64.img.xz`.
 
-2. **Como Preparar o Pendrive (Escolha a Opção A ou B)**:
+2. **How to Prepare the USB Drive (Choose Option A or B)**:
 
-   #### 🔹 Opção A: Usando seu Pendrive com Ventoy (Recomendado)
-   O Ventoy **não reconhece arquivos com extensão dupla compactada (`.xz`)**, ele precisa do arquivo `.img` puro descompactado:
+   #### 🔹 Option A: Using Your Ventoy USB Drive (Recommended)
+   Ventoy **does not recognize double-compressed extensions (`.xz`)**; it needs the raw decompressed `.img` file:
    
-   - **Passo 1: Descompactar o `.img.xz` no PopOS**:
-     Abra o terminal na pasta onde você baixou a imagem (geralmente `Downloads`):
+   - **Step 1: Decompress `.img.xz` on Pop!_OS**:
+     Open the terminal in the folder where you downloaded the image (usually `Downloads`):
      ```bash
      cd /mnt/storage_700/Downloads/
-     # Descompacta mantendo o arquivo original (-k) ou sem -k para economizar espaço:
+     # Decompress keeping the original file (-k) or without -k to save space:
      unxz -k umbrelos-amd64.img.xz
      ```
-     *Isso vai gerar o arquivo descompactado bruto: `umbrelos-amd64.img`.*
+     *This will generate the raw decompressed file: `umbrelos-amd64.img`.*
 
-   - **Passo 2: Copiar para o Ventoy**:
-     - Copie o arquivo `umbrelos-amd64.img` diretamente para a partição do seu pendrive Ventoy.
-     - *(Dica de compatibilidade do Ventoy)*: Se o seu Ventoy não listar o `.img` no menu de boot, renomeie o arquivo no pendrive para adicionar a extensão `.vtoy`:
+   - **Step 2: Copy to Ventoy**:
+     - Copy `umbrelos-amd64.img` directly to your Ventoy USB drive partition.
+     - *(Ventoy compatibility tip)*: If your Ventoy does not list the `.img` in the boot menu, rename the file on the USB drive to add the `.vtoy` extension:
        ```text
        umbrelos-amd64.img.vtoy
        ```
-       *(O sufixo `.vtoy` força o Ventoy a tratar a imagem de disco raw no modo de emulação de disco rígido).*
+       *(The `.vtoy` suffix forces Ventoy to treat the raw disk image in hard disk emulation mode).*
 
    ---
 
-   #### 🔹 Opção B: Gravando Direto no Pendrive (Balena Etcher ou Popsicle)
-   > ⚠️ **Atenção**: Esta opção formata o pendrive inteiro, sobrescrevendo o Ventoy se usado no mesmo pendrive.
-   - O **Balena Etcher** e o **Popsicle** aceitam o `.img.xz` diretamente sem precisar descompactar antes:
+   #### 🔹 Option B: Flashing Directly to the USB Drive (Balena Etcher or Popsicle)
+   > ⚠️ **Warning**: This option formats the entire USB drive, overwriting Ventoy if used on the same drive.
+   - **Balena Etcher** and **Popsicle** accept `.img.xz` directly without needing to decompress first:
      ```bash
      popsicle
      ```
-   - Selecione o arquivo `umbrelos-amd64.img.xz`, escolha o pendrive e clique em **Flash**.
+   - Select `umbrelos-amd64.img.xz`, choose the USB drive, and click **Flash**.
 
 ---
 
-### Fase 2: Instalação no Blackview MP100 Pro (Clonando para o SSD NVMe de 1TB)
+### Phase 2: Installation on the Blackview MP100 Pro (Cloning to the 1TB NVMe SSD)
 
-> 💡 **Como o umbrelOS se comporta**: Ao gravar a imagem no pendrive com o Balena Etcher, o sistema dará boot diretamente a partir do pendrive USB (como sistema imutável Rugix/overlayfs). O procedimento abaixo limpa a instalação de fábrica do Windows e clona o umbrelOS em definitivo para o SSD NVMe interno de 1TB de alta velocidade.
+> 💡 **How umbrelOS behaves**: When flashing the image to a USB drive with Balena Etcher, the system boots directly from the USB drive (as an immutable Rugix/overlayfs system). The procedure below wipes the factory Windows installation and permanently clones umbrelOS to the high-speed internal 1TB NVMe SSD.
 
-1. **Conexões Iniciais**:
-   - Conecte o Blackview MP100 Pro à energia, um cabo de rede Ethernet (conectado ao seu roteador) e o pendrive USB gravado.
-   - Conecte teclado e monitor HDMI temporariamente.
-   - *(Recomendação)*: Deixe os HDs externos desconectados durante essa etapa para evitar qualquer confusão entre os discos.
+1. **Initial Connections**:
+   - Connect the Blackview MP100 Pro to power, an Ethernet cable (connected to your router), and the flashed USB drive.
+   - Temporarily connect a keyboard and HDMI monitor.
+   - *(Recommendation)*: Leave external HDDs disconnected during this step to avoid any confusion between disks.
 
-2. **Boot pelo Pendrive**:
-   - Ligue o Mini PC e pressione repetidamente a tecla `Del` ou `F7` para entrar no menu de **Boot / BIOS UEFI**.
-   - Selecione o pendrive USB como primeira opção de boot.
-   - Pressione `F10` para salvar e reiniciar.
+2. **Boot from USB Drive**:
+   - Power on the Mini PC and repeatedly press `Del` or `F7` to enter the **Boot / UEFI BIOS** menu.
+   - Select the USB drive as the first boot option.
+   - Press `F10` to save and reboot.
 
-3. **Login no Terminal do umbrelOS**:
-   - Quando o sistema carregar na tela, ele exibirá:
+3. **Login to the umbrelOS Terminal**:
+   - When the system loads on screen, it will display:
      ```text
      Your Umbrel is now accessible at:
        http://umbrel.local
@@ -140,54 +142,54 @@ O **Blackview MP100 Pro** foi projetado com especificações ideais para homelab
 
      umbrel login:
      ```
-   - Faça login diretamente pelo teclado:
-     - **Usuário**: `umbrel`
-     - **Senha**: `umbrel`
+   - Log in directly using the keyboard:
+     - **Username**: `umbrel`
+     - **Password**: `umbrel`
 
-4. **Verificar os Discos**:
-   - Digite no terminal:
+4. **Check Disks**:
+   - Type in the terminal:
      ```bash
      lsblk
      ```
-   - Identifique os discos:
-     - `sda`: Pendrive USB (com as partições montadas do sistema ativo).
-     - `nvme0n1`: SSD NVMe interno de 1TB (com as partições antigas de fábrica do Windows).
+   - Identify the disks:
+     - `sda`: USB drive (with the active system's mounted partitions).
+     - `nvme0n1`: Internal 1TB NVMe SSD (with the old factory Windows partitions).
 
-5. **Limpar o Windows e Clonar o umbrelOS para o NVMe**:
-   - **Passo A: Limpar todas as assinaturas e partições antigas do Windows**:
+5. **Wipe Windows and Clone umbrelOS to the NVMe**:
+   - **Step A: Wipe all old Windows signatures and partitions**:
      ```bash
      sudo wipefs --all --force /dev/nvme0n1
      ```
-     *(Senha do sudo: `umbrel`)*.
+     *(Sudo password: `umbrel`)*.
    
-   - **Passo B: Clonar o sistema diretamente do pendrive (`sda`) para o NVMe (`nvme0n1`)**:
+   - **Step B: Clone the system directly from the USB drive (`sda`) to the NVMe (`nvme0n1`)**:
      ```bash
      sudo dd if=/dev/sda of=/dev/nvme0n1 bs=4M status=progress conv=fsync
      ```
-     *(Aguarde cerca de 1 a 3 minutos até que a cópia termine).*
+     *(Wait about 1 to 3 minutes for the copy to finish).*
 
-6. **Desligar e Remover o Pendrive**:
-   - Quando o comando `dd` terminar, desligue o Mini PC:
+6. **Power Off and Remove the USB Drive**:
+   - Once the `dd` command finishes, power off the Mini PC:
      ```bash
      sudo poweroff
      ```
-   - Remova o pendrive USB da porta do computador e ligue o Blackview MP100 Pro.
+   - Remove the USB drive from the computer port and power on the Blackview MP100 Pro.
 
-7. **Ajuste Fino Pós-Clonagem (Expandir Partição e Evitar Erro de RAID)**:
-   > ⚠️ **Por que esse passo é necessário**: O `dd` clona a tabela no tamanho exato do pendrive anterior (~124GB). Para que o umbrelOS reconheça os **1024GB (1TB) completos do NVMe** e não caia na tela `/raid-error`, faça login via SSH (`ssh umbrel@umbrel.local`) ou no terminal local e execute:
+7. **Post-Cloning Fine-Tuning (Expand Partition and Avoid RAID Error)**:
+   > ⚠️ **Why this step is necessary**: `dd` clones the partition table at the exact size of the previous USB drive (~124GB). For umbrelOS to recognize the **full 1024GB (1TB) of the NVMe** and avoid landing on `/raid-error`, log in via SSH (`ssh umbrel@umbrel.local`) or the local terminal and run:
 
-   - **Passo A: Expandir a partição 6 para 100% do disco**:
+   - **Step A: Expand partition 6 to 100% of the disk**:
      ```bash
      sudo parted /dev/nvme0n1 resizepart 6 100%
      ```
-     *(Se o parted exibir uma informação sobre fstab, é apenas um aviso de sucesso).*
+     *(If parted displays a message about fstab, it is just a success notice).*
 
-   - **Passo B: Formatar a partição de dados em ext4 com o Label `data`**:
+   - **Step B: Format the data partition as ext4 with the label `data`**:
      ```bash
      sudo mkfs.ext4 -F -L data /dev/nvme0n1p6
      ```
 
-   - **Passo C: Inicializar a estrutura canônica de diretórios do umbrelOS**:
+   - **Step C: Initialize the canonical umbrelOS directory structure**:
      ```bash
      sudo mkdir -p /mnt/temp_data
      sudo mount /dev/nvme0n1p6 /mnt/temp_data
@@ -196,382 +198,385 @@ O **Blackview MP100 Pro** foi projetado com especificações ideais para homelab
      sudo umount /mnt/temp_data
      ```
 
-   - **Passo D: Reiniciar**:
+   - **Step D: Reboot**:
      ```bash
      sudo reboot
      ```
-   - O umbrelOS montará automaticamente a partição com os **~1TB completos** e carregará a tela limpa de onboarding (`/onboarding`)!
+   - umbrelOS will automatically mount the partition with the **full ~1TB** and load the clean onboarding screen (`/onboarding`)!
 
 ---
 
-### Fase 3: Primeiro Acesso e Configuração Inicial (Onboarding)
+### Phase 3: First Access and Initial Setup (Onboarding)
 
-1. No seu computador Pop!_OS (conectado na mesma rede Wi-Fi/cabo):
-   - Abra o navegador e acesse:
+1. On your Pop!_OS computer (connected to the same Wi-Fi/wired network):
+   - Open your browser and navigate to:
      ```text
      http://umbrel.local
      ```
-   - *(Ou pelo IP do Mini PC: `http://umbrel.local`)*.
-2. Siga o assistente de boas-vindas do umbrelOS na tela:
-   - Crie o seu nome de usuário e senha mestre de administrador.
-   - Guarde as credenciais com segurança.
+   - *(Or via the Mini PC's IP: `http://umbrel.local`)*.
+2. Follow the on-screen umbrelOS welcome wizard:
+   - Create your username and master administrator password.
+   - Store your credentials safely.
 
 ---
 
-### Fase 4: Instalação dos Apps Oficiais na App Store do umbrelOS
+### Phase 4: Installing Official Apps from the umbrelOS App Store
 
-> 💡 **Por que instalar esses apps pela interface antes?**
-> O Immich, Nextcloud, Home Assistant e AdGuard Home possuem integração profunda com o sistema operacional do Umbrel (ícones na área de trabalho, backups integrados e single sign-on). Nosso script vai preparar a infraestrutura que esses apps consomem!
+> 💡 **Why install these apps through the UI first?**
+> Immich, Nextcloud, Home Assistant, and AdGuard Home have deep integration with the Umbrel OS (desktop icons, integrated backups, and single sign-on). Our script prepares the infrastructure that these apps consume!
 
-Acesse a **App Store** dentro do painel web do Umbrel e instale:
-1. **AdGuard Home**: Será o nosso servidor DNS e bloqueador de anúncios da casa toda.
-2. **Immich**: Servidor de fotos e vídeos para você e Kamila.
-3. **Nextcloud**: Nuvem privada de arquivos.
-4. **Home Assistant**: Central de automação residencial.
-5. **Tailscale**: VPN Mesh para acesso remoto seguro fora de casa.
-6. **Jellyfin**: Servidor de streaming de mídias com aceleração por hardware.
+Open the **App Store** inside the Umbrel web dashboard and install:
+1. **AdGuard Home**: Will serve as our DNS server and whole-home ad blocker.
+2. **Immich**: Photo and video server for you and Kamila.
+3. **Nextcloud**: Private file cloud.
+4. **Home Assistant**: Smart home automation hub.
+5. **Tailscale**: Mesh VPN for secure remote access away from home.
+6. **Jellyfin**: Media streaming server with hardware acceleration.
 
 ---
 
-### Fase 5: Preparação dos 3 HDs Externos Nativos (3 TB Úteis Reais)
+### Phase 5: Preparing the 3 Native External HDDs (3 TB Real Usable Space)
  
-> 🛡️ **Arquitetura de Armazenamento Nativa e Direta (3 HDs de 1TB = 3TB)**:
-> - **HD 1 (`disk1` - 1TB ext4 Seagate)**: Mídia & Downloads (Jellyfin, Radarr, Sonarr, qBittorrent).
-> - **HD 2 (`disk2` - 1TB ext4 A-DATA)**: Nuvem & Usuários (Nextcloud "Meus Arquivos", "Compartilhado", Samba `[Paulo]`, `[Kamila]`, `[Compartilhado]`, `[Fotos]`, Immich).
-> - **HD 3 (`disk3` - 1TB ext4 Samsung)**: Backups Locais e contingência.
-> - **Backup Externo (Regra 3-2-1)**: Rotina diária inteligente enviando para o Desktop Pop!_OS com retenção de 7 dias.
+> 🛡️ **Native and Direct Storage Architecture (3x 1TB HDDs = 3TB)**:
+> - **HDD 1 (`disk1` - 1TB ext4 Seagate)**: Media & Downloads (Jellyfin, Radarr, Sonarr, qBittorrent).
+> - **HDD 2 (`disk2` - 1TB ext4 A-DATA)**: Cloud & Users (Nextcloud "My Files", "Shared", Samba `[Paulo]`, `[Kamila]`, `[Compartilhado]`, `[Fotos]`, Immich).
+> - **HDD 3 (`disk3` - 1TB ext4 Samsung)**: Local Backups and contingency.
+> - **External Backup (3-2-1 Rule)**: Smart daily routine syncing to the Pop!_OS Desktop with 7-day retention.
 
-#### 1. Formatar os 3 HDs em `ext4` com Rótulos Nativos:
-Após fazer o backup dos seus arquivos, formate cada partição dos 3 HDs em `ext4` com rótulos padronizados que o umbrelOS reconhece de primeira:
+#### 1. Format the 3 HDDs as `ext4` with Native Labels:
+After backing up your files, format each partition of the 3 HDDs as `ext4` with standardized labels that umbrelOS recognizes immediately:
 
 ```bash
-# Formatar com o rótulo correspondente:
-sudo mkfs.ext4 -F -L disk1 /dev/sdX1    # Para o HD 1 (Mídias)
-sudo mkfs.ext4 -F -L disk2 /dev/sdY1    # Para o HD 2 (Nuvem / Samba)
-sudo mkfs.ext4 -F -L disk3 /dev/sdZ1    # Para o HD 3 (Backups Locais)
+# Format with the corresponding label:
+sudo mkfs.ext4 -F -L disk1 /dev/sdX1    # For HDD 1 (Media)
+sudo mkfs.ext4 -F -L disk2 /dev/sdY1    # For HDD 2 (Cloud / Samba)
+sudo mkfs.ext4 -F -L disk3 /dev/sdZ1    # For HDD 3 (Local Backups)
 ```
 
 ---
 
-### Fase 6: Envio dos Scripts e Execução da Automação no Mini PC
+### Phase 6: Copying Scripts and Running Automation on the Mini PC
 
-#### 1. Enviar a Pasta do Projeto para o Mini PC via SSH (Sem precisar de GitHub!):
-No terminal do seu **Pop!_OS** (dentro da pasta do projeto), execute:
+#### 1. Send the Project Folder to the Mini PC via SSH (No GitHub required!):
+In your **Pop!_OS** terminal (inside the project folder), run:
 
 ```bash
-# Envia a pasta inteira diretamente para a home do umbrel via rede local:
+# Sends the entire folder directly to umbrel's home over the local network:
 rsync -avzP --exclude '.git' ~/Documentos/DevProjects/Bash/umbrelos-scripts umbrel@umbrel.local:~/
 ```
-*(Se preferir usar `scp`: `scp -r ~/Documentos/DevProjects/Bash/umbrelos-scripts umbrel@umbrel.local:~/`)*.
+*(If you prefer `scp`: `scp -r ~/Documentos/DevProjects/Bash/umbrelos-scripts umbrel@umbrel.local:~/`)*.
 
-#### 2. Conectar via SSH e Executar a Automação:
-1. Conecte os 3 HDs nas portas USB do Blackview MP100 Pro.
-2. Acesse via SSH a partir do seu Pop!_OS:
+#### 2. Connect via SSH and Run the Automation:
+1. Plug the 3 HDDs into the USB ports of the Blackview MP100 Pro.
+2. Connect via SSH from your Pop!_OS:
    ```bash
    ssh umbrel@umbrel.local
    ```
-3. Entre na pasta enviada:
+3. Enter the copied folder:
    ```bash
    cd ~/umbrelos-scripts
    ```
-4. Obtenha os UUIDs dos 3 HDs formatados:
+4. Get the UUIDs of the 3 formatted HDDs:
    ```bash
    lsblk -f
    ```
-5. Copie e preencha os UUIDs no `config.env`:
+5. Copy and fill in the UUIDs in `config.env`:
    ```bash
    cp config.env.example config.env
    nano config.env
    ```
-   *Preencha `DISK1_UUID`, `DISK2_UUID` e `PARITY_UUID`.*
+   *Fill in `DISK1_UUID`, `DISK2_UUID`, and `PARITY_UUID`.*
 
-6. Execute o instalador unificado (interativo ou com `--all` para executar todos os módulos habilitados sem menu):
+6. Run the unified installer (interactive, or with `--all` to run all enabled modules without a menu):
    ```bash
    sudo ./setup_umbrelos.sh
-   # ou modo completo não-interativo:
+   # or full non-interactive mode:
    sudo ./setup_umbrelos.sh --all
    ```
-   *O instalador executará todos os módulos:*
-   - Montagem do MergerFS e configuração do SnapRAID (paridade diária às 03:00);
-   - Criação dos compartilhamentos Samba (`Media`, `Backups`, `Paulo`, `Kamila`);
-   - Inicialização das stacks Docker complementares (**qBittorrent**, **Prowlarr**, **Jackett**, **Radarr**, **Sonarr**, **Bazarr**, **Jellyseerr**, **Dockge**, **Syncthing**, **Nginx Proxy Manager**, **Uptime Kuma** e **IT-Tools**);
-   - Ajustes de firewall UFW e blindagem contra quedas de energia (journaling estrito e backup diário de bancos às 04:00).
+   *The installer will run all modules:*
+   - MergerFS mount and SnapRAID setup (daily parity at 03:00);
+   - Samba shares creation (`Media`, `Backups`, `Paulo`, `Kamila`);
+   - Launch of complementary Docker stacks (**qBittorrent**, **Prowlarr**, **Jackett**, **Radarr**, **Sonarr**, **Bazarr**, **Jellyseerr**, **Dockge**, **Syncthing**, **Nginx Proxy Manager**, **Uptime Kuma**, and **IT-Tools**);
+   - UFW firewall adjustments and power outage hardening (strict journaling and daily database backup at 04:00).
 
 ---
 
-### Fase 7: Configuração dos Domínios Amigáveis Locais (`*.pk.local`)
+### Phase 7: Configuring Local Friendly Domains (`*.pk.local`)
 
-> 📖 Consulte o guia detalhado em: [Docs/arquitetura/dns_dominios_locais_npm.md](Docs/arquitetura/dns_dominios_locais_npm.md).
+> 📖 See the detailed guide at: [Docs/arquitetura/dns_dominios_locais_npm.md](Docs/arquitetura/dns_dominios_locais_npm.md).
 
-Para nunca mais precisar digitar números de portas (ex: `:8085`, `:8989`), você configura em apenas 2 passos:
+So you never have to type port numbers again (e.g. `:8085`, `:8989`), configure this in just 2 steps:
 
-1. **Passo 1 (AdGuard Home - 1 única regra)**:
-   - Abra o **AdGuard Home** pelo painel do Umbrel.
-   - Vá em **Filtros > Reescritas de DNS** e adicione:
-     - Domínio: `*.pk.local`
+1. **Step 1 (AdGuard Home - 1 single rule)**:
+   - Open **AdGuard Home** from the Umbrel dashboard.
+   - Go to **Filters > DNS rewrites** and add:
+     - Domain: `*.pk.local`
      - IP: `192.168.0.8`
-2. **Passo 2 (Nginx Proxy Manager - `http://umbrel.local:81`)**:
-   - Acesse com `admin@example.com` / `changeme`.
-   - Adicione os Proxy Hosts usando os nomes dos containers internos (ex: `pedidos.pk.local` -> `http://jellyseerr:5055`, `torrent.pk.local` -> `http://qbittorrent:8085`, etc.).
+2. **Step 2 (Nginx Proxy Manager - `http://umbrel.local:81`)**:
+   - Log in with `admin@example.com` / `changeme`.
+   - Add Proxy Hosts using internal container names (e.g. `pedidos.pk.local` -> `http://jellyseerr:5055`, `torrent.pk.local` -> `http://qbittorrent:8085`, etc.).
 
 ---
 
-## ⚙️ Configuração dos Serviços e Integrações
+## ⚙️ Service Configuration and Integrations
 
-### Immich (Fotos) e Nextcloud (Nuvem Pessoal)
+### Immich (Photos) and Nextcloud (Personal Cloud)
 
-1. **Immich (Fotos e Vídeos - Sincronização Nativa)**:
-   - Instale o **Immich** pela App Store do umbrelOS.
-   - O banco de dados vetorial e PostgreSQL rodam no NVMe de 1TB (garantindo busca facial instantânea e reconhecimento de IA veloz com o i5-12450H).
-   - O armazenamento de fotos e vídeos aponta para a pasta montada no HD externo: `/mnt/storage/immich/library`.
-   - **Como sincronizar**: Você e a Kamila usam o **aplicativo oficial do Immich** no celular (iOS/Android). O app envia metadados (GPS, câmera, data) diretamente ao banco e ativa o reconhecimento facial automático (não use Syncthing para o Immich, o app oficial faz o fluxo completo).
+1. **Immich (Photos & Videos - Native Sync)**:
+   - Install **Immich** from the umbrelOS App Store.
+   - The vector database and PostgreSQL run on the 1TB NVMe (ensuring instant facial search and fast AI recognition with the i5-12450H).
+   - Photo and video storage points to the mounted folder on the external HDD: `/mnt/storage/immich/library`.
+   - **How to sync**: You and Kamila use the **official Immich app** on your phones (iOS/Android). The app sends metadata (GPS, camera, date) directly to the database and triggers automatic facial recognition (do not use Syncthing for Immich; the official app handles the complete workflow).
 
-2. **Nextcloud + Syncthing (Nuvem Pessoal & Sincronização P2P Ultrarrápida)**:
-   - Instale o **Nextcloud** pela App Store do umbrelOS.
-   - Os dados de arquivos volumosos ficam em `/mnt/storage/nextcloud/data`.
+2. **Nextcloud + Syncthing (Personal Cloud & Ultra-Fast P2P Sync)**:
+   - Install **Nextcloud** from the umbrelOS App Store.
+   - Bulky file data is stored in `/mnt/storage/nextcloud/data`.
    - **Syncthing (`http://umbrel.local:8384`)**:
-     - Usado para sincronizar em tempo real as pastas de documentos, trabalho, notas (ex: Obsidian) e arquivos entre o seu Pop!_OS, o notebook/celular da Kamila e o Homelab.
-     - Usa o protocolo P2P contínuo (sem passar pela lentidão de WebDAV/PHP).
-     - Você pode ativar o aplicativo **"External storage support"** no Nextcloud e apontar para a pasta do Syncthing, permitindo visualizar e compartilhar esses arquivos também pela interface web do Nextcloud!
+     - Used to sync documents, work folders, notes (e.g. Obsidian), and files in real time between your Pop!_OS, Kamila's laptop/phone, and the Homelab.
+     - Uses continuous P2P protocol (bypassing WebDAV/PHP slowness).
+     - You can enable the **"External storage support"** app in Nextcloud and point it to the Syncthing folder, allowing you to view and share these files via the Nextcloud web UI as well!
 
 ---
 
-### Jellyfin (Quick Sync) + Stack Arr + qBittorrent
+### Jellyfin (Quick Sync) + Arr-Stack + qBittorrent
 
-1. **Transcodificação por Hardware no Jellyfin**:
-   - Vá no painel do Jellyfin em **Dashboard > Reprodução > Transcodificação**.
-   - Selecione **Intel QuickSync (QSV)**.
-   - Habilite decodificação por hardware para H.264, HEVC (H.265), VP9 e AV1 (suportados nativamente pela arquitetura Intel de 12ª geração).
-   - Mapeie a biblioteca apontando para `/mnt/storage/media/movies`, `/mnt/storage/media/series` e `/mnt/storage/media/music`.
-2. **Stack Arr e Automação de Downloads**:
-   - O `docker-compose` em `compose/arr-stack/` sobe automaticamente:
-     - **Prowlarr (`http://umbrel.local:9696`)**: Gerenciador moderno da família Arr que sincroniza seus indexadores com Radarr e Sonarr automaticamente.
-     - **Jackett (`http://umbrel.local:9117`)**: Proxy tradutor de torrents complementar, excelente para trackers públicos, internacionais e alguns trackers privados brasileiros que funcionam melhor via Jackett.
-     - **Radarr & Sonarr**: Adicione filmes e séries com monitoramento automático de qualidade (1080p / 4K).
-     - **qBittorrent**: Acesso Web em `http://umbrel.local:8085` configurado para salvar na pasta `/mnt/storage/media/torrents`.
-     - **Bazarr**: Baixa automaticamente legendas em português (PT-BR) assim que o filme/episódio termina de baixar.
-     - **Jellyseerr**: Painel em `http://umbrel.local:5055` estilo streaming onde você e Kamila podem pesquisar qualquer filme ou série e pedir com 1 clique.
-
----
-
-### Home Assistant e Dispositivos Inteligentes
-
-Instale o **Home Assistant** diretamente pela App Store do umbrelOS. A máquina tem capacidade de sobra para gerenciar todos os dispositivos da casa:
-- **Alexa**: Integração via aplicativo Amazon Alexa / Nabu Casa ou emulação Hue.
-- **Alimentador ROJECO**: Integração via Tuya / Smart Life ou LocalTuya.
-- **Robô Aspirador Xiaomi**: Integração oficial *Xiaomi Miio* (mapas, controle de zonas e automações de limpeza).
-- **Câmeras (App ICSee)**: Integração via protocolo RTSP / ONVIF usando a integração genérica de câmeras ou *go2rtc* / *WebRTC* do Home Assistant.
-- **Máquina de Lavar LG**: Integração *LG ThinQ* (notificação no celular/alexa quando o ciclo de lavagem terminar).
-- **Ar Condicionado Samsung**: Caso o ar tenha Wi-Fi, integração via *Samsung SmartThings*. Se for modelo antigo apenas infravermelho, basta adicionar um transmissor infravermelho inteligente USB/Wi-Fi (como Tuya IR ou Broadlink) para integrá-lo ao Home Assistant.
+1. **Hardware Transcoding in Jellyfin**:
+   - Go to the Jellyfin dashboard under **Dashboard > Playback > Transcoding**.
+   - Select **Intel QuickSync (QSV)**.
+   - Enable hardware decoding for H.264, HEVC (H.265), VP9, and AV1 (natively supported by 12th-gen Intel architecture).
+   - Map the library pointing to `/mnt/storage/media/movies`, `/mnt/storage/media/series`, and `/mnt/storage/media/music`.
+2. **Arr-Stack and Download Automation**:
+   - The `docker-compose` in `compose/arr-stack/` automatically launches:
+     - **Prowlarr (`http://umbrel.local:9696`)**: Modern Arr-family manager that automatically syncs your indexers with Radarr and Sonarr.
+     - **Jackett (`http://umbrel.local:9117`)**: Complementary torrent translator proxy, great for public, international, and certain Brazilian private trackers that work better via Jackett.
+     - **Radarr & Sonarr**: Add movies and series with automatic quality monitoring (1080p / 4K).
+     - **qBittorrent**: Web UI at `http://umbrel.local:8085` configured to save to `/mnt/storage/media/torrents`.
+     - **Bazarr**: Automatically downloads Portuguese (PT-BR) subtitles as soon as a movie/episode finishes downloading.
+     - **Jellyseerr**: Streaming-style dashboard at `http://umbrel.local:5055` where you and Kamila can search for any movie or series and request it with 1 click.
 
 ---
 
-### Compartilhamentos Samba na Rede Local (Windows / Linux / Smart TVs)
+### Home Assistant and Smart Devices
 
-O script configura automaticamente os seguintes compartilhamentos no arquivo `/etc/samba/smb.conf`:
+Install **Home Assistant** directly from the umbrelOS App Store. The machine has plenty of headroom to manage all smart home devices:
+- **Alexa**: Integration via Amazon Alexa / Nabu Casa app or Hue emulation.
+- **ROJECO Pet Feeder**: Integration via Tuya / Smart Life or LocalTuya.
+- **Xiaomi Robot Vacuum**: Official *Xiaomi Miio* integration (maps, zone control, and cleaning automations).
+- **Cameras (ICSee App)**: Integration via RTSP / ONVIF protocol using the generic camera integration or *go2rtc* / *WebRTC* in Home Assistant.
+- **LG Washing Machine**: *LG ThinQ* integration (phone/Alexa notification when the wash cycle ends).
+- **Samsung Air Conditioner**: If it has Wi-Fi, integration via *Samsung SmartThings*. If it is an older IR-only model, simply add a smart USB/Wi-Fi IR blaster (such as Tuya IR or Broadlink) to integrate it into Home Assistant.
 
-| Compartilhamento | Caminho Local | Acesso | Descrição |
+---
+
+### Samba Shares on Local Network (Windows / Linux / Smart TVs)
+
+The script automatically configures the following shares in `/etc/samba/smb.conf`:
+
+| Share | Local Path | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `\\umbrel.local\Media` | `/mnt/storage/media` | Público (Leitura/Escrita) | Acesso direto a filmes, músicas e séries para TVs e PCs |
-| `\\umbrel.local\Backups` | `/mnt/storage/backups` | Usuários Autenticados | Armazenamento de backups da casa |
-| `\\umbrel.local\Paulo` | `/mnt/storage/users/paulo` | Apenas Paulo | Pasta pessoal segura |
-| `\\umbrel.local\Kamila` | `/mnt/storage/users/kamila` | Apenas Kamila | Pasta pessoal segura |
+| `\\umbrel.local\Media` | `/mnt/storage/media` | Public (Read/Write) | Direct access to movies, music, and series for TVs and PCs |
+| `\\umbrel.local\Backups` | `/mnt/storage/backups` | Authenticated Users | Household backup storage |
+| `\\umbrel.local\Paulo` | `/mnt/storage/users/paulo` | Paulo Only | Secure personal folder |
+| `\\umbrel.local\Kamila` | `/mnt/storage/users/kamila` | Kamila Only | Secure personal folder |
 
-#### Como conectar no seu PopOS:
-1. Abra o gerenciador de arquivos **Nautilus (Arquivos)**.
-2. Clique em **Outros Locais** (Other Locations).
-3. Na barra "Conectar ao Servidor", digite:
+#### How to connect on your Pop!_OS:
+1. Open the **Nautilus (Files)** file manager.
+2. Click **Other Locations**.
+3. In the "Connect to Server" bar, type:
    ```text
    smb://umbrel.local/Media
    ```
-4. Adicione aos favoritos para acesso instantâneo na barra lateral do PopOS.
+4. Bookmark it for instant access from the Pop!_OS sidebar.
 
 ---
 
-### Acesso Remoto Seguro (Tailscale & zrok) e Bloqueio de Anúncios (AdGuard Home)
+### Secure Remote Access (Tailscale & zrok) and Ad Blocking (AdGuard Home)
 
-1. **Tailscale (VPN Mesh)**:
-   - Para acessar seu Jellyfin, Immich e arquivos fora de casa sem precisar abrir portas perigosas no seu roteador (especialmente útil em conexões CGNAT):
+1. **Tailscale (Mesh VPN)**:
+   - To access your Jellyfin, Immich, and files away from home without opening dangerous ports on your router (especially useful on CGNAT connections):
      ```bash
      sudo tailscale up
      ```
-   - Conecte seus celulares e o PopOS na mesma conta Tailscale. Você terá um IP seguro (ex: `100.x.y.z`) acessível de qualquer lugar do mundo.
-   - **Nextcloud via Tailscale:** O Nextcloud já está configurado com `trusted_domains` e `trusted_proxies` aceitando requisições diretas via IP Tailscale e MagicDNS sem erros de domínio não confiável (detalhes em [Docs/guias/pos_instalacao_portas_e_testes.md](Docs/guias/pos_instalacao_portas_e_testes.md)).
-2. **AdGuard Home** (Pela App Store do umbrelOS):
-   - Atue como servidor DNS da sua rede doméstica.
-   - Bloqueia anúncios, telemetria invasiva e malwares antes mesmo de chegarem na sua Smart TV, computadores e celulares.
-   - Fornece o recurso de **DNS Rewrites** (`*.pk.local`) para navegação por nomes amigáveis.
-3. **zrok v2 (Acesso Remoto Externo com Custo Zero & Bypass de Firewalls)**:
-   - Permite acessar serviços internos do homelab (como **Karteman**, **Jellyfin**, **Nextcloud**, **Verifica Diários** e **Investimentos**) a partir de qualquer rede externa ou corporativa restritiva (como firewalls corporativos que bloqueiam portas WireGuard/Tailscale).
-   - Não requer compra de domínio próprio nem abertura de portas no roteador (NAT Traversal via TLS outbound).
-   - Inclui proteção prévia por senha (`Basic Auth`) para serviços sem tela de login nativa.
-   - **Blindagem Anti Rate-Limit e Queda de Energia:** Inicialização sequencial escalonada (`0s` a `100s`) e política de backoff `on-failure:5`, evitando bloqueios por concorrência e loops na API pública do zrok em reinicializações do servidor.
-   - Detalhes da arquitetura, stack `compose/tunnels` e URLs fixas ativas em [Docs/arquitetura/zrok_acesso_remoto.md](Docs/arquitetura/zrok_acesso_remoto.md).
+   - Connect your phones and Pop!_OS to the same Tailscale account. You will get a secure IP (e.g. `100.x.y.z`) accessible from anywhere in the world.
+   - **Nextcloud via Tailscale:** Nextcloud is already configured with `trusted_domains` and `trusted_proxies` accepting direct requests via Tailscale IP and MagicDNS without untrusted domain errors (details in [Docs/guias/pos_instalacao_portas_e_testes.md](Docs/guias/pos_instalacao_portas_e_testes.md)).
+2. **AdGuard Home** (From the umbrelOS App Store):
+   - Acts as your home network's DNS server.
+   - Blocks ads, invasive telemetry, and malware before they even reach your Smart TV, computers, and phones.
+   - Provides **DNS Rewrites** (`*.pk.local`) for friendly domain navigation.
+3. **zrok v2 (Zero-Cost External Remote Access & Firewall Bypass)**:
+   - Allows accessing internal homelab services (such as **Karteman**, **Jellyfin**, **Nextcloud**, **Verifica Diários**, and **Investimentos**) from any restrictive external or corporate network (such as corporate firewalls that block WireGuard/Tailscale ports).
+   - Requires no custom domain purchase and no router port forwarding (NAT Traversal via outbound TLS).
+   - Includes pre-authentication password protection (`Basic Auth`) for services without a native login screen.
+   - **Anti Rate-Limit & Power Outage Hardening:** Staggered sequential startup (`0s` to `100s`) and `on-failure:5` backoff policy, preventing concurrency blocks and loops on the public zrok API during server reboots.
+   - Architecture details, `compose/tunnels` stack, and active fixed URLs in [Docs/arquitetura/zrok_acesso_remoto.md](Docs/arquitetura/zrok_acesso_remoto.md).
 
 ---
 
-## 📊 Gerenciamento e Monitoramento
+## 📊 Management and Monitoring
 
 - **Nginx Proxy Manager (`http://umbrel.local:81`)**:
-  Cria nomes amigáveis locais (*reverse proxy*) como `jellyfin.pk.local` ou `pedidos.pk.local`, eliminando a necessidade de lembrar portas numéricas.
+  Creates friendly local names (*reverse proxy*) like `jellyfin.pk.local` or `pedidos.pk.local`, eliminating the need to remember numeric ports.
 - **Dockge (`http://umbrel.local:5001`)**:
-  Interface visual e intuitiva para você visualizar suas stacks do Docker Compose, editar variáveis `.env`, atualizar imagens com 1 clique e subir seus próprios projetos de desenvolvimento que você compilar no PopOS.
+  Visual and intuitive interface to inspect your Docker Compose stacks, edit `.env` variables, update images in 1 click, and deploy your own development projects built on Pop!_OS.
 - **Syncthing (`http://umbrel.local:8384`)**:
-  Sincronização contínua P2P ultrarrápida de documentos para o Nextcloud.
+  Ultra-fast continuous P2P document synchronization for Nextcloud.
 - **Uptime Kuma (`http://umbrel.local:3001`)**:
-  Painel com visual moderno para monitorar se a internet caiu, se os sites estão online e receber notificações no Telegram ou Discord caso algum serviço falhe.
+  Modern dashboard to monitor internet uptime, check if sites are online, and receive Telegram or Discord notifications if any service goes down.
 - **IT-Tools (`http://umbrel.local:8080`)**:
-  Caixa de ferramentas prática (conversores JSON, geradores de hash, decodificadores de certificados, regex tester, etc.).
+  Handy developer toolbox (JSON converters, hash generators, certificate decoders, regex tester, etc.).
 
-> 📖 **Guia Passo a Passo de Domínios Locais**: Consulte [Docs/arquitetura/dns_dominios_locais_npm.md](Docs/arquitetura/dns_dominios_locais_npm.md) para a tabela completa de domínios `*.pk.local` e como ativar via AdGuard Home.
-
----
-
-## 🛡️ Blindagem Contra Falhas de Energia (Crash-Resilience Sem Nobreak)
-
-> 📖 Para entender a fundo o funcionamento dessas proteções, veja: [Docs/arquitetura/blindagem_falhas_energia.md](Docs/arquitetura/blindagem_falhas_energia.md).
-
-Como o Homelab ainda não possui um nobreak dedicado, o sistema foi blindado via software para minimizar qualquer risco de corrupção caso ocorra corte repentino de energia:
-
-1. **Journaling e Flush Estrito nos HDs (`commit=5,errors=remount-ro`)**:
-   - Os buffers de escrita são forçados para os discos a cada 5 segundos. Se houver falha de I/O em queda, o disco se auto-protege montando em modo somente-leitura.
-2. **Ajustes de Kernel (`sysctl`)**:
-   - Páginas sujas de memória (*dirty pages*) são descarregadas continuamente (`vm.dirty_writeback_centisecs = 500`).
-3. **Persistência do Systemd Journald**:
-   - Sincronização periódica a cada 1 minuto para não corromper histórico de boot no SSD NVMe.
-4. **Rotina Automática de Backup de Bancos (`scripts/setup/06_backup_databases.sh`)**:
-   - Todo dia às **04:00 da manhã**, o script gera um dump comprimido `.sql.gz` do **PostgreSQL do Immich** e do banco do **Nextcloud** em `/mnt/storage/backups/databases/`.
-   - Se uma queda severa corromper qualquer banco, você restaura o estado da noite anterior em menos de 2 minutos.
+> 📖 **Step-by-Step Local Domains Guide**: See [Docs/arquitetura/dns_dominios_locais_npm.md](Docs/arquitetura/dns_dominios_locais_npm.md) for the complete `*.pk.local` domain table and how to activate it via AdGuard Home.
 
 ---
 
-## 🧪 Suíte Unificada de Testes e Integridade
+## 🛡️ Power Outage Hardening (Crash-Resilience Without UPS)
 
-O projeto conta com uma suíte completa de testes de integração e saúde em **Bash Nativo** (inspirada na arquitetura visual do *Sistema Karteman*), permitindo auditar o homelab tanto a partir do seu desktop pessoal quanto diretamente do mini PC.
+> 📖 To deeply understand how these protections work, see: [Docs/arquitetura/blindagem_falhas_energia.md](Docs/arquitetura/blindagem_falhas_energia.md).
 
-> 📖 **Documentação Completa da Suíte**: Veja detalhes técnicos e opções de execução em [Docs/testes/suite_de_testes_e_integridade.md](Docs/testes/suite_de_testes_e_integridade.md).
+Since the Homelab does not yet have a dedicated UPS, the system has been hardened via software to minimize any risk of corruption in case of a sudden power cut:
 
-### Como Executar os Testes:
+1. **Strict HDD Journaling and Flush (`commit=5,errors=remount-ro`)**:
+   - Write buffers are flushed to disk every 5 seconds. If an I/O error occurs during an outage, the disk self-protects by remounting read-only.
+2. **Kernel Tuning (`sysctl`)**:
+   - Dirty memory pages are flushed continuously (`vm.dirty_writeback_centisecs = 500`).
+3. **Systemd Journald Persistence**:
+   - Periodic sync every 1 minute to prevent boot history corruption on the NVMe SSD.
+4. **Automated Database Backup Routine (`scripts/setup/06_backup_databases.sh`)**:
+   - Every day at **04:00 AM**, the script generates a compressed `.sql.gz` dump of **Immich's PostgreSQL** and **Nextcloud's database** in `/mnt/storage/backups/databases/`.
+   - If a severe outage corrupts any database, you can restore the previous night's state in under 2 minutes.
+
+---
+
+## 🧪 Unified Test and Integrity Suite
+
+The project includes a complete integration and health test suite in **Native Bash** (inspired by the visual architecture of *Sistema Karteman*), allowing you to audit the homelab either from your personal desktop or directly from the Mini PC.
+
+> 📖 **Full Suite Documentation**: See technical details and execution options in [Docs/testes/suite_de_testes_e_integridade.md](Docs/testes/suite_de_testes_e_integridade.md).
+
+### How to Run the Tests:
 
 ```bash
-# 1. Executar a partir do seu computador pessoal (Pop!_OS via SSH):
+# 1. Run from your personal computer (Pop!_OS via SSH):
 cd ~/Documentos/DevProjects/Bash/umbrelos-scripts
 ./tests/run_all.sh
 
-# 2. Executar diretamente no terminal do mini PC (SSH):
+# 2. Run directly on the Mini PC terminal (SSH):
 ssh -i ~/.ssh/id_ed25519 umbrel@192.168.0.8 "/home/umbrel/umbrelos-scripts/tests/run_all.sh"
 
-# 3. Executar apenas módulos específicos:
-./tests/run_all.sh storage   # Apenas discos externos e UUIDs
-./tests/run_all.sh samba     # Apenas serviços e shares Samba
-./tests/run_all.sh docker    # Apenas containers Docker e homelab_network
-./tests/run_all.sh http      # Apenas disponibilidade dos endpoints web
-./tests/run_all.sh tunnels   # Apenas auditoria de túneis zrok v2 e Tailscale
+# 3. Run specific modules only:
+./tests/run_all.sh storage   # External disks and UUIDs only
+./tests/run_all.sh samba     # Samba services and shares only
+./tests/run_all.sh docker    # Docker containers and homelab_network only
+./tests/run_all.sh http      # Web endpoints availability only
+./tests/run_all.sh tunnels   # zrok v2 tunnels and Tailscale audit only
 ```
 
 ---
 
-## 🛠️ Scripts Utilitários de Autonomia e Diagnóstico Rápido
+## 🛠️ Autonomy and Quick Diagnostics Utility Scripts
 
-Para que você não precise de comandos complexos no terminal nem de auxílio de IA no dia a dia, criamos uma suíte completa de autonomia na pasta `scripts/utils/`:
+So you do not need complex terminal commands or AI assistance day-to-day, we built a complete autonomy suite in `scripts/utils/`:
 
-| Script | O que ele faz | Comando de Execução |
+| Script | What it does | Execution Command |
 | :--- | :--- | :--- |
-| **Dashboard de Saúde** | Exibe CPU, RAM, temperatura da CPU, horas de uso e saúde SMART dos 4 discos (NVMe + 3 HDs) | `./scripts/utils/homelab_dashboard_saude.sh` |
-| **Recuperar HDs e Samba** | Desmonta montagens fantasmas após oscilação USB, remonta por UUID canônico e restaura Samba/Jellyfin | `./scripts/utils/recuperar_hds_remoto.sh` |
-| **Reparar Discos (`ext4` / I/O)** | Diagnostica erros `ext4`/`read-only` no `dmesg` e executa `fsck.ext4` seguro com remontagem por UUID | `./scripts/utils/homelab_reparar_discos.sh` |
-| **Atualizador de Stacks** | Varre as stacks Compose, baixa novas imagens e só recria os containers com novas versões | `./scripts/utils/homelab_atualizar_stacks.sh` |
-| **Faxina Docker** | Limpa imagens órfãs, volumes mortos e trunca logs excessivos (> 300MB) para liberar NVMe | `./scripts/utils/homelab_limpeza_docker.sh` |
-| **Inicializador Escalonado zrok** | Sobe os 5 túneis públicos zrok v2 com espaçamento de segurança contra rate limits da API pública | `./scripts/utils/start_zrok_tunnels.sh` |
-| **Auditor de Túneis Remotos** | Testa a conectividade externa dos 5 túneis zrok v2, blindagem do painel e Tailscale em segundos | `./scripts/utils/homelab_auditar_zrok.sh` |
+| **Health Dashboard** | Displays CPU, RAM, CPU temperature, uptime, and SMART health of all 4 disks (NVMe + 3 HDDs) | `./scripts/utils/homelab_dashboard_saude.sh` |
+| **Recover HDDs & Samba** | Unmounts ghost mounts after USB glitches, remounts by canonical UUID, and restores Samba/Jellyfin | `./scripts/utils/recuperar_hds_remoto.sh` |
+| **Repair Disks (`ext4` / I/O)** | Diagnoses `ext4`/`read-only` errors in `dmesg` and runs safe `fsck.ext4` with UUID remount | `./scripts/utils/homelab_reparar_discos.sh` |
+| **Stack Updater** | Scans Compose stacks, pulls new images, and only recreates containers with newer versions | `./scripts/utils/homelab_atualizar_stacks.sh` |
+| **Docker Cleanup** | Prunes dangling images, dead volumes, and truncates excessive logs (> 300MB) to free NVMe space | `./scripts/utils/homelab_limpeza_docker.sh` |
+| **Staggered zrok Launcher** | Brings up the 5 public zrok v2 tunnels with safety spacing against public API rate limits | `./scripts/utils/start_zrok_tunnels.sh` |
+| **Remote Tunnels Auditor** | Tests external connectivity of all 5 zrok v2 tunnels, panel block, and Tailscale in seconds | `./scripts/utils/homelab_auditar_zrok.sh` |
+| **Bilingual Docs Validator** | Verifies 1:1 parity between English (`.md`) and Portuguese (`.pt-BR.md`) documentation | `./scripts/check-docs-i18n.sh` |
 
-> 📖 **Manual Completo de Autonomia**: Acesse [Docs/guias/guia_autonomia_e_manutencao_remota.md](Docs/guias/guia_autonomia_e_manutencao_remota.md) para detalhes de cada utilitário.
+> 📖 **Complete Autonomy Manual**: See [Docs/guias/guia_autonomia_e_manutencao_remota.md](Docs/guias/guia_autonomia_e_manutencao_remota.md) for details on each utility.
 
 ---
 
-## 🚪 Tabela de Portas e Serviços
+## 🚪 Ports and Services Table
 
-> 📖 **Guia Completo de Pós-Instalação, Credenciais e Testes**: Acesse [Docs/guias/pos_instalacao_portas_e_testes.md](Docs/guias/pos_instalacao_portas_e_testes.md) para detalhes de usuários, primeiro login, senha do qBittorrent e testes passo a passo.
-> 📖 **Deploy de Projetos Dev**: Acesse [Docs/guias/deploy_projetos_dev_coolify_npm.md](Docs/guias/deploy_projetos_dev_coolify_npm.md) para organizar projetos Python (Streamlit), Node.js e Coolify.
+> 📖 **Complete Post-Installation, Credentials, and Tests Guide**: See [Docs/guias/pos_instalacao_portas_e_testes.md](Docs/guias/pos_instalacao_portas_e_testes.md) for user details, first login, qBittorrent password, and step-by-step tests.
+> 📖 **Dev Projects Deployment**: See [Docs/guias/deploy_projetos_dev_coolify_npm.md](Docs/guias/deploy_projetos_dev_coolify_npm.md) for organizing Python (Streamlit), Node.js, and Coolify projects.
 
-| Serviço | Porta Padrão | Protocolo | Função |
+| Service | Default Port | Protocol | Function |
 | :--- | :---: | :---: | :--- |
-| **umbrelOS Web** | `80` / `443` | HTTP/S | Painel Principal e App Store |
-| **SSH** | `22` | TCP | Administração remota via terminal |
-| **Samba** | `445`, `139` | TCP | Compartilhamento de arquivos em rede |
-| **Nginx Proxy Mgr** | `81` | HTTP | Painel de controle de domínios amigáveis |
-| **NPM Proxy HTTP** | `8088` | HTTP | Porta de roteamento de domínios locais |
-| **Dockge** | `5001` | HTTP | Gerenciador visual de Docker Compose |
-| **Syncthing Web** | `8384` | HTTP | Painel de controle e pareamento de pastas P2P |
-| **Syncthing Transfer** | `22000` | TCP/UDP | Transferência direta e criptografada de arquivos |
-| **Uptime Kuma** | `3001` | HTTP | Monitoramento de status de serviços |
-| **IT-Tools** | `8080` | HTTP | Ferramentas para desenvolvedores |
-| **Web Terminal (ttyd)** | `7681` | HTTP | Terminal web interativo com auto-ajuda e login seguro |
-| **Jellyseerr** | `5055` | HTTP | Solicitação e descoberta de filmes/séries |
-| **qBittorrent** | `8085` | HTTP | Web UI do cliente BitTorrent |
-| **Radarr** | `7878` | HTTP | Gerenciador de filmes |
-| **Sonarr** | `8989` | HTTP | Gerenciador de séries e animes |
-| **Bazarr** | `6767` | HTTP | Gerenciador automático de legendas |
-| **Prowlarr** | `9696` | HTTP | Gerenciador de indexadores de torrent |
-| **Jackett** | `9117` | HTTP | Proxy complementar de indexadores de torrent |
+| **umbrelOS Web** | `80` / `443` | HTTP/S | Main Dashboard and App Store |
+| **SSH** | `22` | TCP | Remote terminal administration |
+| **Samba** | `445`, `139` | TCP | Network file sharing |
+| **Nginx Proxy Mgr** | `81` | HTTP | Friendly domains control panel |
+| **NPM Proxy HTTP** | `8088` | HTTP | Local domain routing port |
+| **Dockge** | `5001` | HTTP | Visual Docker Compose manager |
+| **Syncthing Web** | `8384` | HTTP | Control panel and P2P folder pairing |
+| **Syncthing Transfer** | `22000` | TCP/UDP | Direct encrypted file transfer |
+| **Uptime Kuma** | `3001` | HTTP | Service status monitoring |
+| **IT-Tools** | `8080` | HTTP | Developer toolbox |
+| **Web Terminal (ttyd)** | `7681` | HTTP | Interactive web terminal with self-help and secure login |
+| **Jellyseerr** | `5055` | HTTP | Movie/series discovery and requests |
+| **qBittorrent** | `8085` | HTTP | BitTorrent client Web UI |
+| **Radarr** | `7878` | HTTP | Movie manager |
+| **Sonarr** | `8989` | HTTP | Series and anime manager |
+| **Bazarr** | `6767` | HTTP | Automatic subtitle manager |
+| **Prowlarr** | `9696` | HTTP | Torrent indexer manager |
+| **Jackett** | `9117` | HTTP | Complementary torrent indexer proxy |
 
 ---
 
-## 🛠️ Manutenção e Comandos Úteis
+## 🛠️ Maintenance and Useful Commands
 
-- **Verificar saúde dos HDs externos e NVMe**:
+- **Check health of external HDDs and NVMe**:
   ```bash
-  sudo smartctl -a /dev/sda    # HD externo
-  sudo nvme smart-log /dev/nvme0n1  # NVMe interno
+  sudo smartctl -a /dev/sda    # External HDD
+  sudo nvme smart-log /dev/nvme0n1  # Internal NVMe
   ```
-- **Verificar temperatura do processador i5-12450h**:
+- **Check i5-12450H processor temperature**:
   ```bash
   sensors
   ```
-- **Reiniciar o serviço Samba**:
+- **Restart Samba service**:
   ```bash
   sudo systemctl restart smbd nmbd
   ```
-- **Verificar uso de espaço dos discos montados**:
+- **Check disk space usage of mounted drives**:
   ```bash
   df -h
   ```
-- **Atualizar Guia de Programação (EPG XMLTV) da TV ao Vivo no Jellyfin**:
+- **Update Live TV EPG (XMLTV) Guide in Jellyfin**:
   ```bash
   /data/bin/generate_epg.sh
   ```
 
 ---
 
-## 📂 Estrutura de Diretórios do Repositório
+## 📂 Repository Directory Structure
 
 ```text
 umbrelos-scripts/
-├── AGENTS.md                  # Diretrizes canônicas para agentes de IA, arquitetura e Definition of Done
-├── config.env.example         # Modelo de variáveis de ambiente do homelab
+├── AGENTS.md                  # Canonical guidelines for AI agents, architecture, and Definition of Done
+├── README.md                  # Main documentation (English - default)
+├── README.pt-BR.md            # Main documentation (Portuguese PT-BR)
+├── config.env.example         # Homelab environment variables template
 ├── lib/
-│   └── common.sh              # Biblioteca compartilhada de logs, checagem root e helpers Bash
-├── config/                    # Templates e arquivos de configuração
-│   ├── iptv/                  # Lista de canais curados (canais_brasil.m3u)
-│   ├── npm/                   # Configurações de Proxy Hosts do Nginx Proxy Manager (proxy_host/*.conf)
-│   └── samba/                 # Template de configuração do Samba (smb.conf.example)
-├── compose/                   # Stacks Docker Compose (arr-stack, management, tunnels, betor)
-├── Docs/                      # Guias detalhados de arquitetura, testes, issues e rotinas
-│   ├── README.md              # Índice central unificado da documentação
+│   └── common.sh              # Shared library for logs, root check, and Bash helpers
+├── config/                    # Templates and configuration files
+│   ├── iptv/                  # Curated channel list (canais_brasil.m3u)
+│   ├── npm/                   # Nginx Proxy Manager Proxy Hosts configs (proxy_host/*.conf)
+│   └── samba/                 # Samba configuration template (smb.conf.example)
+├── compose/                   # Docker Compose stacks (arr-stack, management, tunnels, betor)
+├── Docs/                      # Detailed architecture, test, issue, and routine guides (EN + PT-BR)
+│   ├── README.md              # Unified central documentation index (EN)
 │   ├── arquitetura/
-│   │   ├── blindagem_falhas_energia.md           # Proteção contra quedas de energia e dirty shutdowns
-│   │   ├── cloudflare_tunnels_acesso_remoto.md   # Guia de túneis Cloudflare alternativos
+│   │   ├── blindagem_falhas_energia.md           # Protection against power outages and dirty shutdowns
+│   │   ├── cloudflare_tunnels_acesso_remoto.md   # Alternative Cloudflare tunnels guide
 │   │   ├── dns_dominios_locais_npm.md            # AdGuard Home + Nginx Proxy Manager (*.pk.local)
-│   │   ├── formatacao_hds_mergerfs_snapraid.md   # Decisão pela arquitetura 100% nativa sem MergerFS/SnapRAID
-│   │   ├── instalacao_certificado_ssl_homelab.md # Guia de instalação da CA em clientes
-│   │   └── zrok_acesso_remoto.md                 # Guia de acesso remoto fixo gratuito com zrok v2
+│   │   ├── formatacao_hds_mergerfs_snapraid.md   # Decision for 100% native architecture without MergerFS/SnapRAID
+│   │   ├── instalacao_certificado_ssl_homelab.md # Client CA installation guide
+│   │   └── zrok_acesso_remoto.md                 # Free fixed remote access guide with zrok v2
 │   ├── guias/
-│   │   ├── acesso_mobile_android_samsung.md      # Acesso mobile em smartphones Samsung / Android
-│   │   ├── atualizacao_containers_docker.md      # Atualização segura de stacks customizadas e apps
-│   │   ├── backup_rapido_ntfs_e_formatacao.md    # Migração inicial e particionamento ext4
-│   │   ├── backups_retencao_e_sincronizacao.md   # Backups no disk3, retenção (7) e sync Pop!_OS
-│   │   ├── betor_sincronizacao.md                # Sincronização e timer systemd do BeTor
-│   │   ├── catalogo_servicos_e_portas/           # Catálogo modular de portas e etapas (01 a 08 + README.md)
+│   │   ├── acesso_mobile_android_samsung.md      # Mobile access on Samsung / Android smartphones
+│   │   ├── atualizacao_containers_docker.md      # Safe updates for custom stacks and apps
+│   │   ├── backup_rapido_ntfs_e_formatacao.md    # Initial migration and ext4 partitioning
+│   │   ├── backups_retencao_e_sincronizacao.md   # Backups on disk3, retention (7), and Pop!_OS sync
+│   │   ├── betor_sincronizacao.md                # BeTor synchronization and systemd timer
+│   │   ├── catalogo_servicos_e_portas/           # Modular catalog of ports and stages (01 to 08 + README.md)
 │   │   │   ├── README.md
 │   │   │   ├── 01_tabela_geral_portas_e_roteiro.md
 │   │   │   ├── 02_etapa1_fundacao_rede_samba.md
@@ -581,30 +586,31 @@ umbrelos-scripts/
 │   │   │   ├── 06_etapa5_streaming_e_nuvem.md
 │   │   │   ├── 07_etapa5_home_assistant.md
 │   │   │   └── 08_dominios_npm_rotinas_e_energia.md
-│   │   ├── deduplicacao_hardlinks_disk1.md       # Deduplicação e hardlinks em /media no disk1
-│   │   ├── deploy_projetos_dev_coolify_npm.md    # Deploy de projetos pessoais e dev stacks
-│   │   ├── dns_local_e_dominios_pk_local.md      # Verificação de DNS local e domínios *.pk.local
-│   │   ├── fluxo_pedidos_jellyseerr_arr_betor.md # Fluxo Jellyseerr -> Arr-Stack -> BeTor -> Jellyfin
-│   │   ├── guia_autonomia_e_manutencao_remota.md # Manual dos scripts utilitários de autonomia
-│   │   ├── guia_nextcloud_volumes_externos.md    # Restauração de volumes externos do Nextcloud
-│   │   ├── iptv_e_guia_epg_jellyfin.md           # Grade XMLTV e IPTV curado no Jellyfin
-│   │   ├── persistencia_volumes_loja_umbrel.md   # Persistência automática (--fix-mounts) de volumes
-│   │   ├── pos_instalacao_portas_e_testes.md     # Resumo de pós-instalação, portas e testes
-│   │   ├── recuperacao_hds_e_samba.md            # Recuperação de HDs externos e Samba pós-queda
-│   │   ├── reparo-discos-ext4.md                 # Diagnóstico e reparo ext4 (fsck.ext4) nos discos externos
-│   │   ├── restauracao_tailscale_serve.md        # Restauração das rotas HTTPS do Tailscale Serve
-│   │   ├── restauracao_nginx_proxy_manager.md    # Restauração dos Proxy Hosts do Nginx Proxy Manager
-│   │   ├── restauracao_samba.md                  # Restauração do smb.conf e trava imutável do Samba
-│   │   ├── restauracao_certificados_ssl.md       # Restauração da CA local e certificados wildcard SSL
-│   │   └── restauracao_iptv_jellyfin.md          # Restauração da lista M3U de IPTV no Jellyfin
+│   │   ├── deduplicacao_hardlinks_disk1.md       # Deduplication and hardlinks in /media on disk1
+│   │   ├── deploy_projetos_dev_coolify_npm.md    # Deployment of personal projects and dev stacks
+│   │   ├── dns_local_e_dominios_pk_local.md      # Local DNS verification and *.pk.local domains
+│   │   ├── fluxo_pedidos_jellyseerr_arr_betor.md # Jellyseerr -> Arr-Stack -> BeTor -> Jellyfin flow
+│   │   ├── guia_autonomia_e_manutencao_remota.md # Autonomy utility scripts manual
+│   │   ├── guia_nextcloud_volumes_externos.md    # Restoring Nextcloud external volumes
+│   │   ├── iptv_e_guia_epg_jellyfin.md           # XMLTV guide and curated IPTV in Jellyfin
+│   │   ├── persistencia_volumes_loja_umbrel.md   # Automatic persistence (--fix-mounts) of volumes
+│   │   ├── pos_instalacao_portas_e_testes.md     # Post-installation, ports, and tests summary
+│   │   ├── recuperacao_hds_e_samba.md            # Post-outage external HDD and Samba recovery
+│   │   ├── reparo-discos-ext4.md                 # ext4 diagnostics and repair (fsck.ext4) on external disks
+│   │   ├── restauracao_tailscale_serve.md        # Restoring Tailscale Serve HTTPS routes
+│   │   ├── restauracao_nginx_proxy_manager.md    # Restoring Nginx Proxy Manager Proxy Hosts
+│   │   ├── restauracao_samba.md                  # Restoring smb.conf and Samba immutable lock
+│   │   ├── restauracao_certificados_ssl.md       # Restoring local CA and wildcard SSL certificates
+│   │   └── restauracao_iptv_jellyfin.md          # Restoring M3U IPTV list in Jellyfin
 │   ├── issues/
-│   │   └── issues_e_pendencias.md                # Registro de issues, homologações e pendências
+│   │   └── issues_e_pendencias.md                # Issues, homologations, and pending items log
 │   ├── relatorios/
-│   │   └── nova_conversa_contexto.md             # Linha do tempo e contexto acumulado do projeto
+│   │   └── nova_conversa_contexto.md             # Project timeline and accumulated context
 │   └── testes/
-│       └── suite_de_testes_e_integridade.md      # Manual da suíte de testes e barreira Docs as Code
+│       └── suite_de_testes_e_integridade.md      # Test suite and Docs as Code barrier manual
 ├── scripts/
-│   ├── setup/                 # Módulos sequenciais de instalação do zero (01 a 07)
+│   ├── check-docs-i18n.sh     # Automated bilingual documentation parity check (EN <-> PT-BR)
+│   ├── setup/                 # Sequential from-scratch setup modules (01 to 07)
 │   │   ├── 01_system_prep.sh
 │   │   ├── 02_storage_setup.sh
 │   │   ├── 03_samba_setup.sh
@@ -612,42 +618,42 @@ umbrelos-scripts/
 │   │   ├── 05_security_network.sh
 │   │   ├── 06_backup_databases.sh
 │   │   └── 07_backup_popos.sh
-│   ├── daemons/               # Daemons de inicialização e persistência
+│   ├── daemons/               # Boot and persistence daemons
 │   │   └── homelab-daemon.sh
-│   └── utils/                 # Scripts utilitários de manutenção e automação
-│       ├── backup_pre_upgrade.sh                  # Rotina interna do servidor de snapshot pré-upgrade
-│       ├── fix_nextcloud_volumes.sh               # Reinjeção rápida de volumes externos do Nextcloud
-│       ├── generate_epg.sh                        # Gerador de grade EPG XMLTV sob medida para Jellyfin
-│       ├── homelab_ajuda.sh                       # Painel interativo de ajuda e comandos rápidos
-│       ├── homelab_atualizar_stacks.sh            # Pull e deploy das stacks Docker gerenciadas
-│       ├── homelab_auditar_e_sincronizar_backups.sh # Auditoria e sincronização de backups disk3 <-> Pop!_OS
-│       ├── homelab_auditar_zrok.sh                # Auditoria de conectividade dos túneis públicos zrok v2
-│       ├── homelab_backup_pre_upgrade.sh          # Disparador do Pop!_OS para snapshot pré-upgrade
-│       ├── homelab-backup-semanal.sh              # Rotina agendada semanal de dumps e cópia para o Pop!_OS
-│       ├── homelab_betor_sync.sh                  # Sincronização manual/agendada do catálogo BeTor
-│       ├── homelab_dashboard_saude.sh             # Painel de saúde em tempo real (CPU, RAM, Discos, Docker)
-│       ├── homelab_fix_mounts.sh                  # Disparador de persistência de bind mounts (--fix-mounts)
-│       ├── homelab_hardlinks.sh                   # Auditoria e deduplicação via hardlinks no disk1
-│       ├── homelab_limpeza_docker.sh              # Faxina e prune de imagens/volumes órfãos no Docker
-│       ├── homelab_restaurar_servicos.sh          # Restauração inteligente de containers e stacks
-│       ├── homelab_rollback.sh                    # Central de rollback de OS (Rugix A/B), bancos e app-data
-│       ├── homelab_verificar_dns.sh               # Verificação de resolução DNS local (*.pk.local)
-│       ├── homelab_verificar_quedas.sh            # Diagnóstico ativo de quedas, 502, OOMKilled e I/O
-│       ├── recuperar_hds_remoto.sh                # Remontagem remota de HDs e reinício do bind mount Jellyfin
-│       ├── homelab_reparar_discos.sh              # Diagnóstico e reparo ext4 (fsck.ext4) nos discos externos
-│       └── start_zrok_tunnels.sh                  # Inicialização escalonada segura dos túneis zrok v2
-├── tests/                     # Suíte de testes automatizados (Python + Bash)
-│   ├── run_all.py             # Runner Python com saída ANSI, estatísticas e milissegundos
-│   ├── run_all.sh             # Wrapper executável com opções --unit, --integration e --bash
-│   ├── test_framework.sh      # Biblioteca core de asserções Bash
-│   ├── README.md              # Guia completo de execução e estrutura dos testes
-│   ├── unit/                  # Testes unitários (sintaxe Bash, YAML, configs, versionamento, Docs as Code e fix_mounts)
+│   └── utils/                 # Maintenance and automation utility scripts
+│       ├── backup_pre_upgrade.sh                  # Server-side pre-upgrade snapshot routine
+│       ├── fix_nextcloud_volumes.sh               # Quick reinjection of Nextcloud external volumes
+│       ├── generate_epg.sh                        # Custom XMLTV EPG generator for Jellyfin
+│       ├── homelab_ajuda.sh                       # Interactive help panel and quick commands
+│       ├── homelab_atualizar_stacks.sh            # Pull and deploy managed Docker stacks
+│       ├── homelab_auditar_e_sincronizar_backups.sh # Audit and sync backups disk3 <-> Pop!_OS
+│       ├── homelab_auditar_zrok.sh                # Connectivity audit for public zrok v2 tunnels
+│       ├── homelab_backup_pre_upgrade.sh          # Pop!_OS trigger for pre-upgrade snapshot
+│       ├── homelab-backup-semanal.sh              # Scheduled weekly dumps and copy to Pop!_OS
+│       ├── homelab_betor_sync.sh                  # Manual/scheduled BeTor catalog synchronization
+│       ├── homelab_dashboard_saude.sh             # Real-time health dashboard (CPU, RAM, Disks, Docker)
+│       ├── homelab_fix_mounts.sh                  # Bind mount persistence trigger (--fix-mounts)
+│       ├── homelab_hardlinks.sh                   # Audit and deduplication via hardlinks on disk1
+│       ├── homelab_limpeza_docker.sh              # Docker cleanup and prune of dangling images/volumes
+│       ├── homelab_restaurar_servicos.sh          # Smart container and stack restoration
+│       ├── homelab_rollback.sh                    # OS (Rugix A/B), database, and app-data rollback hub
+│       ├── homelab_verificar_dns.sh               # Local DNS resolution check (*.pk.local)
+│       ├── homelab_verificar_quedas.sh            # Active diagnostics for crashes, 502, OOMKilled, and I/O
+│       ├── recuperar_hds_remoto.sh                # Remote HDD remount and Jellyfin bind mount restart
+│       ├── homelab_reparar_discos.sh              # ext4 diagnostics and repair (fsck.ext4) on external disks
+│       └── start_zrok_tunnels.sh                  # Safe staggered startup for zrok v2 tunnels
+├── tests/                     # Automated test suite (Python + Bash)
+│   ├── run_all.py             # Python runner with ANSI output, stats, and milliseconds
+│   ├── run_all.sh             # Executable wrapper with --unit, --integration, and --bash options
+│   ├── test_framework.sh      # Core Bash assertion library
+│   ├── README.md              # Complete test execution and structure guide (EN)
+│   ├── unit/                  # Unit tests (Bash syntax, YAML, configs, versioning, Docs as Code, fix_mounts)
 │   │   ├── test_syntax.py
 │   │   ├── test_config_consistency.py
 │   │   ├── test_docs_governance.py
 │   │   ├── test_versioning.py
 │   │   └── test_fix_mounts.sh
-│   └── integration/           # Testes de infraestrutura remota (Hardware, Samba, Docker, HTTP, Túneis)
+│   └── integration/           # Remote infrastructure tests (Hardware, Samba, Docker, HTTP, Tunnels)
 │       ├── test_homelab_integration.py
 │       ├── test_storage_and_mounts.sh
 │       ├── test_samba_services.sh
@@ -656,9 +662,9 @@ umbrelos-scripts/
 │       ├── test_remote_tunnels.sh
 │       ├── test_config_unification.sh
 │       └── test_betor_arr_hardlinks.sh
-└── setup_umbrelos.sh          # Orquestrador principal interativo (suporta --all)
+└── setup_umbrelos.sh          # Main interactive orchestrator (supports --all)
 ```
 
 ---
 
-Desenvolvido com carinho para transformar o **Blackview MP100 Pro** em um Homelab de alta disponibilidade para a família! 🚀
+Developed with care to transform the **Blackview MP100 Pro** into a high-availability Homelab for the family! 🚀

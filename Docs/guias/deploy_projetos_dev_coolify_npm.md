@@ -1,55 +1,57 @@
-# Guia de Deploy e Organização de Projetos Dev (Coolify, Dockge, Streamlit, JS e NPM)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](deploy_projetos_dev_coolify_npm.pt-BR.md)
 
-Este guia explica como organizar suas aplicações de desenvolvimento (Python/Streamlit, Node.js/React, APIs, etc.), evitar conflitos de portas e mapear domínios amigáveis sem portas com o **Nginx Proxy Manager (NPM)** e **AdGuard Home**.
+# Dev Project Deployment and Organization Guide (Coolify, Dockge, Streamlit, JS, and NPM)
 
----
-
-## 1. Arquitetura de Redes e Portas
-
-No nosso Homelab, todos os containers rodam integrados na rede Docker interna chamada `homelab_network`.
-
-### A Regra de Ouro do Nginx Proxy Manager (NPM):
-> **Você não precisa expor portas aleatórias no host para acessar suas aplicações pelo navegador!**
-
-Quando um container está conectado na rede `homelab_network`:
-1. O NPM pode conversar diretamente com o container usando o **nome do container** (ex: `streamlit-app`) e a **porta padrão interna** (ex: `8501`).
-2. O usuário no navegador acessa apenas `http://app.pk.local` (porta 80 padrão).
-3. O NPM faz o roteamento transparente para o container correto.
+This guide explains how to organize your development applications (Python/Streamlit, Node.js/React, APIs, etc.), avoid port conflicts, and map friendly portless domains with **Nginx Proxy Manager (NPM)** and **AdGuard Home**.
 
 ---
 
-## 2. Opção 1: Usando o Coolify (PaaS Self-Hosted - Estilo Vercel/Heroku)
+## 1. Network and Port Architecture
 
-O **Coolify** é uma plataforma tudo-em-um para gerenciar deploys via interface web.
+In our Homelab, all containers run integrated on the internal Docker network named `homelab_network`.
 
-### Como instalar o Coolify no mini PC:
-O Coolify possui um instalador oficial otimizado para rodar em cima do Docker:
+### The Golden Rule of Nginx Proxy Manager (NPM):
+> **You do not need to expose random ports on the host to access your applications from the browser!**
+
+When a container is connected to the `homelab_network` network:
+1. NPM can talk directly to the container using the **container name** (e.g., `streamlit-app`) and the **default internal port** (e.g., `8501`).
+2. The user in the browser simply accesses `http://app.pk.local` (default port 80).
+3. NPM transparently routes the request to the right container.
+
+---
+
+## 2. Option 1: Using Coolify (Self-Hosted PaaS - Vercel/Heroku Style)
+
+**Coolify** is an all-in-one platform for managing deployments through a web interface.
+
+### How to install Coolify on the mini PC:
+Coolify has an official installer optimized to run on top of Docker:
 ```bash
 curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash
 ```
-- **Painel Web:** `http://umbrel.local:8000`
-- **No NPM:** Crie o proxy host:
+- **Web Dashboard:** `http://umbrel.local:8000`
+- **In NPM:** Create the proxy host:
   - **Domain Names:** `coolify.pk.local`
-  - **Forward Hostname / IP:** `http://umbrel.local` (ou o IP `192.168.0.74`)
+  - **Forward Hostname / IP:** `http://umbrel.local` (or the IP `192.168.0.74`)
   - **Forward Port:** `8000`
-  - **Websockets Support:** Ativado ✅
+  - **Websockets Support:** Enabled ✅
 
-### Fazendo Deploy no Coolify:
-1. Abra `http://coolify.pk.local`.
-2. Crie um projeto novo.
-3. Escolha a origem:
-   - **Repositório Git** (GitHub, GitLab ou repositório Git local).
-   - **Dockerfile** ou **Docker Compose**.
-4. O Coolify detecta automaticamente se é **Node.js**, **Python (Streamlit)**, **Static HTML**, etc.
-5. Ele cuida do build, variáveis de ambiente (`.env`) e reinicializações automáticas.
+### Deploying on Coolify:
+1. Open `http://coolify.pk.local`.
+2. Create a new project.
+3. Choose the source:
+   - **Git Repository** (GitHub, GitLab, or local Git repository).
+   - **Dockerfile** or **Docker Compose**.
+4. Coolify automatically detects whether it is **Node.js**, **Python (Streamlit)**, **Static HTML**, etc.
+5. It handles the build, environment variables (`.env`), and automatic restarts.
 
 ---
 
-## 3. Opção 2: Usando o Dockge ou Docker Compose na pasta `/mnt/storage/dev`
+## 3. Option 2: Using Dockge or Docker Compose in `/mnt/storage/dev`
 
-Se você prefere criar seus próprios arquivos `docker-compose.yml` para cada projeto:
+If you prefer creating your own `docker-compose.yml` files for each project:
 
-### Estrutura de Pastas Recomendada em `/mnt/storage/dev`:
+### Recommended Folder Structure in `/mnt/storage/dev`:
 ```text
 /mnt/storage/dev/
 ├── streamlit-financas/
@@ -67,14 +69,14 @@ Se você prefere criar seus próprios arquivos `docker-compose.yml` para cada pr
     └── docker-compose.yml
 ```
 
-> **Dica Samba:** A pasta `/mnt/storage/dev` está compartilhada via rede como `smb://umbrel.local/Dev`. Você pode abrir essa pasta diretamente no seu editor de código (VS Code/Cursor) no Pop!_OS!
+> **Samba Tip:** The `/mnt/storage/dev` folder is shared over the network as `smb://umbrel.local/Dev`. You can open this folder directly in your code editor (VS Code/Cursor) on Pop!_OS!
 
 ---
 
-## 4. Modelos Prontos de Deploy
+## 4. Ready-to-Use Deployment Templates
 
-### A. Projeto Python com Streamlit
-Crie o arquivo `Dockerfile` na pasta do seu projeto:
+### A. Python Project with Streamlit
+Create the `Dockerfile` in your project folder:
 ```dockerfile
 FROM python:3.11-slim
 
@@ -89,7 +91,7 @@ EXPOSE 8501
 ENTRYPOINT ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
 ```
 
-E o arquivo `docker-compose.yml`:
+And the `docker-compose.yml` file:
 ```yaml
 services:
   streamlit-financas:
@@ -106,8 +108,8 @@ networks:
 
 ---
 
-### B. Projeto JavaScript / Node.js (Express / Fastify / React)
-Arquivo `docker-compose.yml`:
+### B. JavaScript / Node.js Project (Express / Fastify / React)
+`docker-compose.yml` file:
 ```yaml
 services:
   meu-app-node:
@@ -124,20 +126,20 @@ networks:
 
 ---
 
-## 5. Como cadastrar no Nginx Proxy Manager (NPM)
+## 5. How to Register in Nginx Proxy Manager (NPM)
 
-1. Acesse o NPM em `http://umbrel.local:81` (Login inicial: `admin@example.com` / `changeme`).
-2. Vá em **Hosts** ➡️ **Proxy Hosts** ➡️ **Add Proxy Host**.
-3. Preencha os dados da sua aplicação:
+1. Access NPM at `http://umbrel.local:81` (Initial login: `admin@example.com` / `changeme`).
+2. Go to **Hosts** ➡️ **Proxy Hosts** ➡️ **Add Proxy Host**.
+3. Fill in your application's details:
 
-| Campo | O que preencher para o Streamlit | O que preencher para o Node.js |
+| Field | What to fill in for Streamlit | What to fill in for Node.js |
 | :--- | :--- | :--- |
 | **Domain Names** | `financas.pk.local` | `app.pk.local` |
 | **Scheme** | `http` | `http` |
-| **Forward Hostname / IP** | `streamlit-financas` (nome do container!) | `meu-app-node` |
+| **Forward Hostname / IP** | `streamlit-financas` (container name!) | `meu-app-node` |
 | **Forward Port** | `8501` | `3000` |
-| **Block Common Exploits** | Ativado ✅ | Ativado ✅ |
-| **Websockets Support** | Ativado ✅ *(obrigatório para Streamlit)* | Ativado ✅ |
+| **Block Common Exploits** | Enabled ✅ | Enabled ✅ |
+| **Websockets Support** | Enabled ✅ *(required for Streamlit)* | Enabled ✅ |
 
-4. Clique em **Save**.
-5. Pronto! Agora qualquer pessoa na sua casa pode acessar `http://financas.pk.local` diretamente, sem decorar portas!
+4. Click **Save**.
+5. Done! Now anyone in your home can access `http://financas.pk.local` directly, without memorizing ports!

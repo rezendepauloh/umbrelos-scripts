@@ -1,35 +1,37 @@
-# Guia: Restauração dos Volumes Externos do Nextcloud após Updates
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](guia_nextcloud_volumes_externos.pt-BR.md)
 
-## Por que o erro acontece?
+# Guide: Restoring Nextcloud External Volumes After Updates
 
-No nosso homelab, as pastas **`Compartilhado`** (`/storage/shared`) e **`Meus Arquivos`** (`/storage/users`) do Nextcloud são mapeadas diretamente para o **`disk2`** (`/home/umbrel/umbrel/external/disk2/`).
+## Why Does the Error Happen?
 
-Quando o **Nextcloud é atualizado pela App Store do umbrelOS**, o Umbrel sobrescreve o arquivo `/home/umbrel/umbrel/app-data/nextcloud/docker-compose.yml` com o template padrão da loja, removendo os volumes customizados `/storage/users` e `/storage/shared`.
+In our homelab, Nextcloud's **`Compartilhado`** (`/storage/shared`) and **`Meus Arquivos`** (`/storage/users`) folders are mapped directly to **`disk2`** (`/home/umbrel/umbrel/external/disk2/`).
 
-Como resultado, o cliente Nextcloud (Pop!_OS / Desktop / Mobile) passa a exibir:
-- `Compartilhado: A pasta não está acessível no servidor.`
-- `Meus Arquivos: A pasta não está acessível no servidor.`
+When **Nextcloud is updated via the umbrelOS App Store**, Umbrel overwrites `/home/umbrel/umbrel/app-data/nextcloud/docker-compose.yml` with the default store template, removing the custom `/storage/users` and `/storage/shared` volumes.
 
-> **Importante:** Os dados no `disk2` não são perdidos; apenas o mapeamento dentro do container `nextcloud_web_1` foi removido pelo update.
+As a result, the Nextcloud client (Pop!_OS / Desktop / Mobile) starts displaying:
+- `Compartilhado: The folder is not accessible on the server.`
+- `Meus Arquivos: The folder is not accessible on the server.`
+
+> **Important:** The data on `disk2` is not lost; only the mount mapping inside the `nextcloud_web_1` container was removed by the update.
 
 ---
 
-## Como corrigir rapidamente
+## How to Fix Quickly
 
-Execute o script utilitário [fix_nextcloud_volumes.sh](../../scripts/utils/fix_nextcloud_volumes.sh) diretamente **no Pop!_OS** (ele detecta o ambiente e conecta via SSH automaticamente) ou **no Mini PC**:
+Run the utility script [fix_nextcloud_volumes.sh](../../scripts/utils/fix_nextcloud_volumes.sh) directly **on Pop!_OS** (it detects the environment and connects via SSH automatically) or **on the Mini PC**:
 
 ```bash
 ./scripts/utils/fix_nextcloud_volumes.sh
 ```
 
-### O que o script faz:
-1. Verifica se `/storage/users` e `/storage/shared` estão ausentes no `/home/umbrel/umbrel/app-data/nextcloud/docker-compose.yml`.
-2. Reinjeta os dois volumes nos serviços `web` e `cron` (suportando tanto a sintaxe moderna do umbrelOS 2.0 quanto a clássica do 1.x).
-3. Reinicia o app Nextcloud de forma limpa via `umbreld client apps.restart.mutate --appId nextcloud`.
-4. Valida que `/storage/users` e `/storage/shared` estão montados e acessíveis dentro do container `nextcloud_web_1`.
+### What the script does:
+1. Checks whether `/storage/users` and `/storage/shared` are missing from `/home/umbrel/umbrel/app-data/nextcloud/docker-compose.yml`.
+2. Re-injects both volumes into the `web` and `cron` services (supporting both modern umbrelOS 2.0 syntax and classic 1.x syntax).
+3. Cleanly restarts the Nextcloud app via `umbreld client apps.restart.mutate --appId nextcloud`.
+4. Validates that `/storage/users` and `/storage/shared` are mounted and accessible inside the `nextcloud_web_1` container.
 
 ---
 
-## Prevenção automática no boot
+## Automatic Prevention on Boot
 
-O daemon `/data/bin/homelab-daemon.sh` também verifica e reinjeta esses volumes automaticamente durante a inicialização do servidor. Caso o problema ocorra imediatamente após um update da App Store sem reiniciar o Mini PC, basta rodar o comando acima.
+The `/data/bin/homelab-daemon.sh` daemon also automatically checks and re-injects these volumes during server startup. If the issue happens immediately after an App Store update without rebooting the Mini PC, simply run the command above.

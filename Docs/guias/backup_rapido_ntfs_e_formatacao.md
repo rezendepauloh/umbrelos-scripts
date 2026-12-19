@@ -1,101 +1,103 @@
-# 🚀 Guia Prático: Backup Rápido de Discos NTFS e Formatação Pós-Backup
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](backup_rapido_ntfs_e_formatacao.pt-BR.md)
 
-Este guia ensina como resolver problemas de permissões ao fazer backup de HDs externos antigos (formatados em **NTFS/FAT32**), acelerar a transferência usando o `rsync` com driver nativo do kernel (sem travar o gerenciador de arquivos gráfico) e desmontar com segurança para formatar em **ext4**.
+# 🚀 Practical Guide: Fast NTFS Disk Backup and Post-Backup Formatting
 
----
-
-## 🛑 O Problema Comum com HDs NTFS no Linux
-Ao tentar recortar ou mover arquivos de HDs externos NTFS pelo Cosmic Files ou Nautilus:
-- Erros de "Permissão negada" acontecem porque partições NTFS não aceitam `chmod 777` clássico; as permissões do NTFS no Linux são definidas **no ato da montagem**.
-- A transferência gráfica costuma ser lenta e instável (~20 a 30 MB/s) devido ao driver em espaço de usuário (FUSE) e ao cálculo visual de miniaturas.
+This guide teaches you how to solve permission issues when backing up old external hard drives (formatted as **NTFS/FAT32**), speed up transfers using `rsync` with the native kernel driver (without freezing the graphical file manager), and safely unmount to format as **ext4**.
 
 ---
 
-## 🛠️ Passo a Passo Completo
+## 🛑 The Common Problem with NTFS Drives on Linux
+When trying to cut or move files from external NTFS drives using Cosmic Files or Nautilus:
+- "Permission denied" errors happen because NTFS partitions do not accept classic `chmod 777`; NTFS permissions on Linux are defined **at mount time**.
+- Graphical transfers are usually slow and unstable (~20 to 30 MB/s) due to the user-space driver (FUSE) and visual thumbnail generation.
 
-### 1. Montagem com Permissão Total (777) e Driver Nativo do Kernel
-Identifique a partição do seu HD (exemplo: `/dev/sdc1`):
+---
+
+## 🛠️ Complete Step-by-Step
+
+### 1. Mount with Full Permissions (777) and Native Kernel Driver
+Identify your hard drive's partition (example: `/dev/sdc1`):
 ```bash
 lsblk
 ```
 
-Desmonte e remonte em um ponto temporário com permissão total para o seu usuário (UID/GID 1000):
+Unmount and remount it at a temporary mount point with full permissions for your user (UID/GID 1000):
 
 ```bash
-# A. Desmonta a partição se ela foi montada automaticamente
+# A. Unmount the partition if it was auto-mounted
 sudo umount /dev/sdc1 2>/dev/null || true
 
-# B. Cria a pasta temporária de montagem
+# B. Create the temporary mount folder
 sudo mkdir -p /mnt/hd_temp
 
-# C. Opção Recomendada (Driver nativo 'ntfs3' do kernel - ultrarrápido):
+# C. Recommended Option (Native kernel 'ntfs3' driver - ultra-fast):
 sudo mount -t ntfs3 -o uid=1000,gid=1000,iocharset=utf8,noatime,prealloc /dev/sdc1 /mnt/hd_temp
 
-# (Alternativa caso sua distribuição use apenas o driver ntfs-3g tradicional):
+# (Alternative if your distro only uses the traditional ntfs-3g driver):
 # sudo mount -t ntfs-3g -o rw,uid=1000,gid=1000,dmask=000,fmask=000 /dev/sdc1 /mnt/hd_temp
 ```
 
 ---
 
-### 2. Cópia Rápida e Inteligente via `rsync` (Sem Sobrescrever o que já foi copiado)
-O `rsync` é 3x a 5x mais rápido que copiar pela interface gráfica. Ele verifica o destino e **apenas copia o que falta**, pulando arquivos que já foram copiados anteriormente:
+### 2. Fast and Smart Copy via `rsync` (Without Overwriting Already Copied Files)
+`rsync` is 3x to 5x faster than copying via the graphical interface. It checks the destination and **only copies what is missing**, skipping files that were already copied previously:
 
 ```bash
-# Sintaxe com aspas no destino caso contenha espaços no nome da pasta:
+# Syntax with quotes on the destination if the folder name contains spaces:
 rsync -avhW --no-compress --info=progress2 /mnt/hd_temp/ "/mnt/storage_930/backup hd movies/"
 ```
 
-- **`-W` (`--whole-file`)**: Gravação contínua direta, atingindo o limite de leitura/escrita física do HD USB (~80 a 110 MB/s).
-- **`--no-compress`**: Desativa compressão (desnecessária em transferências locais, economiza CPU).
-- **`--info=progress2`**: Exibe uma única barra de progresso com porcentagem geral, velocidade real e tempo restante.
-- **Continuação automática**: Se você cancelar com `Ctrl + C` e rodar novamente, ele retoma exatamente de onde parou!
+- **`-W` (`--whole-file`)**: Direct continuous writing, reaching the physical read/write limit of the USB drive (~80 to 110 MB/s).
+- **`--no-compress`**: Disables compression (unnecessary for local transfers, saves CPU).
+- **`--info=progress2`**: Displays a single progress bar with overall percentage, real speed, and remaining time.
+- **Automatic resume**: If you cancel with `Ctrl + C` and run it again, it resumes right where it left off!
 
 ---
 
-### 3. Desmontar a Pasta Temporária com Segurança
-Assim que a transferência terminar 100%:
+### 3. Safely Unmount the Temporary Folder
+Once the transfer reaches 100%:
 
 ```bash
-# Desmonta a pasta temporária
+# Unmount the temporary folder
 sudo umount /mnt/hd_temp
 
-# (Opcional) Remove o ponto de montagem temporário
+# (Optional) Remove the temporary mount point
 sudo rmdir /mnt/hd_temp
 ```
 
 ---
 
-### 4. Formatação Definitiva do Disco para o Homelab (`ext4` com Label)
-Agora que o backup dos arquivos está seguro, formate o disco físico correspondente (exemplo: `/dev/sdc`):
+### 4. Permanent Disk Formatting for the Homelab (`ext4` with Label)
+Now that the file backup is safe, format the corresponding physical disk (example: `/dev/sdc`):
 
-> ⚠️ **Atenção**: Aplique os passos no **disco inteiro** (`/dev/sdc`) e a formatação na **partição criada** (`/dev/sdc1`).
+> ⚠️ **Warning**: Apply the partitioning steps to the **whole disk** (`/dev/sdc`) and formatting to the **created partition** (`/dev/sdc1`).
 
 ```bash
-# 1. Limpa todas as assinaturas antigas da tabela de partições do disco
+# 1. Wipe all old partition table signatures from the disk
 sudo wipefs --all --force /dev/sdc
 
-# 2. Cria uma nova tabela de partições GPT limpa
+# 2. Create a clean new GPT partition table
 sudo parted -s /dev/sdc mklabel gpt
 
-# 3. Cria partição primária única ocupando 100% do disco
+# 3. Create a single primary partition occupying 100% of the disk
 sudo parted -s -a optimal /dev/sdc mkpart primary ext4 0% 100%
 
-# 4. Força o kernel a reler a nova partição imediatamente
+# 4. Force the kernel to re-read the new partition immediately
 sudo partprobe /dev/sdc
 
-# 5. Formata a nova partição (sdc1) como ext4 com o rótulo correspondente:
-# Para o HD 1:
+# 5. Format the new partition (sdc1) as ext4 with the corresponding label:
+# For HD 1:
 sudo mkfs.ext4 -F -L disk1 /dev/sdc1
 
-# (Ou use disk2 para o HD 2, ou parity1 para o HD 3 de paridade do SnapRAID)
+# (Or use disk2 for HD 2, or parity1 for HD 3 SnapRAID parity)
 ```
 
 ---
 
-### 5. Conferir o Novo UUID
-Verifique o disco formatado e copie o UUID para preencher no `config.env`:
+### 5. Check the New UUID
+Verify the formatted disk and copy the UUID to fill into `config.env`:
 
 ```bash
 lsblk -f /dev/sdc
 ```
-Pronto! O disco está 100% limpo, com journal estrito, seguro e pronto para integrar a pool do Homelab!
+Done! The disk is 100% clean, with strict journaling, safe, and ready to join the Homelab pool!

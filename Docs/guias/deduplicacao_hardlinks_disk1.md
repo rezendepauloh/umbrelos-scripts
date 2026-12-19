@@ -1,67 +1,68 @@
-# 🔗 Deduplicação e Hardlinks no `disk1` (`homelab_hardlinks.sh`)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](deduplicacao_hardlinks_disk1.pt-BR.md)
 
-Guia de operação para manter o seed ativo no **qBittorrent** e a biblioteca organizada no **Jellyfin / Radarr / Sonarr** ocupando **apenas 1x o espaço em disco** no `/home/umbrel/umbrel/external/disk1/media`.
+# 🔗 Deduplication and Hardlinks on `disk1` (`homelab_hardlinks.sh`)
+
+Operational guide for keeping active seeding in **qBittorrent** and an organized library in **Jellyfin / Radarr / Sonarr** while occupying **only 1x the disk space** on `/home/umbrel/umbrel/external/disk1/media`.
 
 ---
 
-## 1. Como funciona na arquitetura da `arr-stack`
+## 1. How It Works in the `arr-stack` Architecture
 
-- Todos os containers da stack (`qbittorrent`, `radarr`, `sonarr` e `bazarr`) montam o mesmo ponto raiz:
+- All containers in the stack (`qbittorrent`, `radarr`, `sonarr`, and `bazarr`) mount the same root point:
   - Host: `/home/umbrel/umbrel/external/disk1/media`
   - Container: `/media`
-- Subpastas unificadas dentro de `/media`:
-  - `/media/torrents` (downloads e seeds do qBittorrent)
-  - `/media/movies` (Root Folder do Radarr)
-  - `/media/series` (Root Folder do Sonarr)
-- Como tudo está sob o mesmo bind mount `/media` no mesmo sistema de arquivos `ext4`, novas importações automáticas do **Radarr** e **Sonarr** criam **hardlinks** nativamente em vez de copiar arquivos fisicamente.
-- Para compatibilidade com seeds antigos iniciados antes da unificação, o `qbittorrent` mantém também `/downloads` mapeado e o Radarr/Sonarr possuem *Remote Path Mapping* de `/downloads/` → `/media/torrents/`.
+- Unified subfolders inside `/media`:
+  - `/media/torrents` (qBittorrent downloads and seeds)
+  - `/media/movies` (Radarr Root Folder)
+  - `/media/series` (Sonarr Root Folder)
+- Because everything is under the same `/media` bind mount on the same `ext4` filesystem, new automatic imports from **Radarr** and **Sonarr** natively create **hardlinks** instead of physically copying files.
+- For compatibility with older seeds started before the unification, `qbittorrent` also keeps `/downloads` mapped and Radarr/Sonarr have a *Remote Path Mapping* from `/downloads/` → `/media/torrents/`.
 
 > [!NOTE]
-> Um **hardlink** faz dois caminhos diferentes apontarem para o mesmo conjunto de dados (mesmo inode no `ext4`). Você pode renomear ou mover o arquivo dentro de `movies/` ou `series/` para o padrão do Jellyfin sem quebrar o seed em `torrents/`, e apagar um dos lados não apaga o outro.
+> A **hardlink** makes two different paths point to the same set of data (the same inode on `ext4`). You can rename or move the file inside `movies/` or `series/` to match Jellyfin's naming convention without breaking the seed in `torrents/`, and deleting one side does not delete the other.
 
 ---
 
-## 2. Utilitário `scripts/utils/homelab_hardlinks.sh`
+## 2. Utility `scripts/utils/homelab_hardlinks.sh`
 
-Pode ser executado tanto do **Pop!_OS** (ele se conecta automaticamente ao Mini PC via SSH) quanto diretamente no **Mini PC** (`/home/umbrel/umbrelos-scripts/scripts/utils/homelab_hardlinks.sh`).
+It can be run both from **Pop!_OS** (it automatically connects to the Mini PC via SSH) and directly on the **Mini PC** (`/home/umbrel/umbrelos-scripts/scripts/utils/homelab_hardlinks.sh`).
 
-### A. Verificar status atual (somente leitura, instantâneo)
+### A. Check current status (read-only, instant)
 ```bash
 ./scripts/utils/homelab_hardlinks.sh status
 ```
-Lista quantos arquivos `>= 10 MiB` em `torrents/`, `movies/` e `series/` já estão em hardlink e quantos são candidatos à deduplicação.
+Lists how many files `>= 10 MiB` in `torrents/`, `movies/`, and `series/` are already hardlinked and how many are candidates for deduplication.
 
-### B. Simular e aplicar deduplicação em cópias já existentes
-1. **Simulação rápida (`--dry-run --fast`):** valida por tamanho exato + SHA-256 de 3 blocos de 1 MiB (início, meio e fim) — leva poucos segundos:
+### B. Simulate and apply deduplication to existing copies
+1. **Fast simulation (`--dry-run --fast`):** validates by exact size + SHA-256 of 3 blocks of 1 MiB (start, middle, and end) — takes a few seconds:
 ```bash
 ./scripts/utils/homelab_hardlinks.sh dedup --dry-run --fast
 ```
-2. **Aplicação em modo rápido (`--apply --fast`):** substitui as cópias duplicadas em `movies/` e `series/` por hardlinks apontando para o inode em `torrents/`:
+2. **Apply in fast mode (`--apply --fast`):** replaces duplicate copies in `movies/` and `series/` with hardlinks pointing to the inode in `torrents/`:
 ```bash
 ./scripts/utils/homelab_hardlinks.sh dedup --apply --fast
 ```
-3. **Verificação completa byte a byte (opcional, mais lenta em HD USB):** remova a flag `--fast` para calcular o SHA-256 inteiro de cada arquivo candidato antes de substituir:
+3. **Full byte-by-byte verification (optional, slower on USB HDD):** omit the `--fast` flag to compute the full SHA-256 of each candidate file before replacing:
 ```bash
 ./scripts/utils/homelab_hardlinks.sh dedup --apply
 ```
 
 > [!TIP]
-> O script ignora automaticamente downloads incompletos (`.!qB` e pasta `incomplete/`), arquivos menores que `10 MiB` (configurável via `--min-mb`) e arquivos que já compartilham o mesmo inode (`nlink > 1`).
+> The script automatically ignores incomplete downloads (`.!qB` and the `incomplete/` folder), files smaller than `10 MiB` (configurable via `--min-mb`), and files that already share the same inode (`nlink > 1`).
 
-### C. Organizar downloads manuais futuros sem duplicar espaço
-Quando baixar um torrent manualmente no qBittorrent (em `/home/umbrel/umbrel/external/disk1/media/torrents/`) e quiser colocá-lo no Jellyfin com nome organizado:
+### C. Organize future manual downloads without duplicating space
+When you download a torrent manually in qBittorrent (in `/home/umbrel/umbrel/external/disk1/media/torrents/`) and want to place it in Jellyfin with an organized name:
 
-- **Para arquivo único (ex.: filme `.mkv`):**
+- **For a single file (e.g., `.mkv` movie):**
 ```bash
 ./scripts/utils/homelab_hardlinks.sh link \
   "/home/umbrel/umbrel/external/disk1/media/torrents/Filme.2026.1080p.DUAL.mkv" \
   "/home/umbrel/umbrel/external/disk1/media/movies/Filme [2026] [1080p] [DUAL]/Filme [2026] [1080p] [DUAL].mkv"
 ```
-- **Para pasta inteira (ex.: temporada de série):**
+- **For an entire folder (e.g., TV show season):**
 ```bash
 ./scripts/utils/homelab_hardlinks.sh link \
   "/home/umbrel/umbrel/external/disk1/media/torrents/Minha.Serie.S01.1080p" \
   "/home/umbrel/umbrel/external/disk1/media/series/Minha Serie/Season 01"
 ```
-  Após criar o hardlink, você pode renomear os arquivos dentro de `Season 01` livremente para o padrão do Jellyfin sem afetar o seed no qBittorrent.
-
+  After creating the hardlink, you can freely rename the files inside `Season 01` to match Jellyfin's convention without affecting the seed in qBittorrent.

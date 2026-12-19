@@ -1,13 +1,15 @@
-# Restauração do Samba (`config/samba`)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](restauracao_samba.pt-BR.md)
 
-Este guia descreve como restaurar a configuração canônica do servidor Samba (`smb.conf`) no Mini PC.
+# Samba Restoration (`config/samba`)
+
+This guide describes how to restore the canonical Samba server configuration (`smb.conf`) on the Mini PC.
 
 > [!IMPORTANT]
-> O arquivo `/etc/samba/smb.conf` no servidor possui atributo imutável (`chattr +i`) para evitar sobrescrita pelo `umbreld`. É necessário remover o atributo antes de atualizar.
+> The `/etc/samba/smb.conf` file on the server has the immutable attribute (`chattr +i`) set to prevent `umbreld` from overwriting it. You must remove this attribute before updating.
 
-## Passo a Passo (no Mini PC via SSH)
+## Step by Step (on the Mini PC via SSH)
 
-1. Remova o atributo imutável, copie a configuração e reaplique a trava:
+1. Remove the immutable attribute, copy the configuration, and reapply the lock:
 ```bash
 cd /home/rezendepauloh/Documentos/DevProjects/Bash/umbrelos-scripts 2>/dev/null || cd /home/umbrel/umbrelos-scripts
 source /data/config.env
@@ -17,7 +19,7 @@ echo "$SYSTEM_PASSWORD" | sudo -S cp /data/samba/smb.conf /etc/samba/smb.conf
 echo "$SYSTEM_PASSWORD" | sudo -S chattr +i /etc/samba/smb.conf
 ```
 
-2. Reinicie e valide o serviço Samba:
+2. Restart and validate the Samba service:
 ```bash
 echo "$SYSTEM_PASSWORD" | sudo -S systemctl restart smbd nmbd
 echo "$SYSTEM_PASSWORD" | sudo -S testparm -s

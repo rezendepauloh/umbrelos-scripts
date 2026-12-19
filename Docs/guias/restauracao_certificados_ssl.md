@@ -1,21 +1,23 @@
-# Restauração dos Certificados SSL (`config/ssl`)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](restauracao_certificados_ssl.pt-BR.md)
 
-Este guia descreve como restaurar a Autoridade Certificadora local (`homelab-ca.crt`) e o certificado wildcard (`wildcard.crt` / `wildcard.key`) para os domínios `*.pk.local`.
+# SSL Certificates Restoration (`config/ssl`)
 
-## 1. No Mini PC (Nginx Proxy Manager)
-1. Acesse o painel do Nginx Proxy Manager (`http://192.168.0.8:81`).
-2. Vá em **SSL Certificates** → **Add SSL Certificate** → **Custom**.
-3. Envie os arquivos de `config/ssl/`:
+This guide describes how to restore the local Certificate Authority (`homelab-ca.crt`) and the wildcard certificate (`wildcard.crt` / `wildcard.key`) for `*.pk.local` domains.
+
+## 1. On the Mini PC (Nginx Proxy Manager)
+1. Access the Nginx Proxy Manager dashboard (`http://192.168.0.8:81`).
+2. Go to **SSL Certificates** → **Add SSL Certificate** → **Custom**.
+3. Upload the files from `config/ssl/`:
    - **Certificate Key:** `wildcard.key`
    - **Certificate:** `wildcard.crt`
    - **Intermediate Certificate:** `homelab-ca.crt`
 
-## 2. Nos Dispositivos Clientes (Pop!_OS / Desktop)
-Para que o navegador confie nos certificados `*.pk.local` sem alertas:
+## 2. On Client Devices (Pop!_OS / Desktop)
+So the browser trusts `*.pk.local` certificates without warnings:
 ```bash
 sudo cp config/ssl/homelab-ca.crt /usr/local/share/ca-certificates/homelab-ca.crt
 sudo update-ca-certificates
 ```
 
 > [!NOTE]
-> Consulte também [config/ssl/README.md](../../config/ssl/README.md) para detalhes de regeneração caso o certificado expire.
+> Also see [config/ssl/README.md](../../config/ssl/README.md) for regeneration details in case the certificate expires.

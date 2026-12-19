@@ -1,35 +1,37 @@
-# Sincronização Periódica do BeTor (`homelab-betor-sync`)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](betor_sincronizacao.pt-BR.md)
 
-O **BeTor** possui um agendamento automático no servidor (`192.168.0.8`) que dispara a raspagem dos trackers nacionais a cada **6 horas** via `systemd timer` (configurado pelo `homelab-daemon.sh`):
+# Periodic BeTor Synchronization (`homelab-betor-sync`)
+
+**BeTor** has an automatic schedule on the server (`192.168.0.8`) that triggers scraping of Brazilian trackers every **6 hours** via a `systemd timer` (configured by `homelab-daemon.sh`):
 
 - **Timer:** `homelab-betor-sync.timer`
-- **Serviço:** `homelab-betor-sync.service`
-- **Ação executada:** `docker exec prowlarr curl -s -X POST -H "Content-Type: application/json" -d '{"deep": 1}' http://betor-api:8000/v1/scrape/`
+- **Service:** `homelab-betor-sync.service`
+- **Executed action:** `docker exec prowlarr curl -s -X POST -H "Content-Type: application/json" -d '{"deep": 1}' http://betor-api:8000/v1/scrape/`
 
 ---
 
-## 1. Verificar se o Timer Rodou Certinho
+## 1. Check if the Timer Ran Properly
 
-Do **Pop!_OS (Desktop)**, execute:
+From **Pop!_OS (Desktop)**, run:
 
 ```bash
 ./scripts/utils/homelab_betor_sync.sh
 ```
 
-O script conecta via SSH no servidor e exibe:
-1. Quando foi a **última execução** (`LAST`) e quando será a **próxima** (`NEXT`).
-2. O status atual do `homelab-betor-sync.service`.
-3. Os últimos logs do `journalctl` para confirmar se a chamada à API do BeTor (`betor-api:8000/v1/scrape/`) funcionou.
+The script connects via SSH to the server and displays:
+1. When the **last run** (`LAST`) was and when the **next run** (`NEXT`) will be.
+2. The current status of `homelab-betor-sync.service`.
+3. The latest `journalctl` logs to confirm whether the call to the BeTor API (`betor-api:8000/v1/scrape/`) succeeded.
 
 ---
 
-## 2. Rodar Manualmente ou Reagendar
+## 2. Run Manually or Reschedule
 
-- **Rodar agora (sem alterar o agendamento do timer):**
+- **Run now (without changing the timer schedule):**
   ```bash
   ./scripts/utils/homelab_betor_sync.sh --run
   ```
-- **Rodar agora e reagendar o próximo ciclo de 6h a partir de agora:**
+- **Run now and reschedule the next 6h cycle starting from now:**
   ```bash
   ./scripts/utils/homelab_betor_sync.sh --reschedule
   ```

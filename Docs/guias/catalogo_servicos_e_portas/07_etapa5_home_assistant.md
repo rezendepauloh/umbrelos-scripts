@@ -1,49 +1,51 @@
-# 🏠 Etapa 5 (Especial): Home Assistant & Automação Residencial Completa
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](07_etapa5_home_assistant.pt-BR.md)
 
-#### 5.6. Home Assistant (Automação Residencial & Casa Inteligente)
+# 🏠 Stage 5 (Special): Home Assistant & Complete Home Automation
 
-O **Home Assistant** roda na porta `:8123` em modo de rede `host` (`http://192.168.0.8:8123` ou `http://home.pk.local` via Nginx Proxy Manager). O modo `host` permite a auto-descoberta transparente de dispositivos locais mDNS, SSDP, UPnP e ONVIF:
+#### 5.6. Home Assistant (Home Automation & Smart Home)
 
-1. **Primeiro Acesso e Conta de Administrador:**
-   - Acesse no navegador: `http://home.pk.local` (ou `http://192.168.0.8:8123`).
-   - Crie seu usuário e senha master de administrador.
-   - Confirme o fuso horário como **`America/Campo_Grande`** (UTC-4) e sistema métrico.
+**Home Assistant** runs on port `:8123` in `host` network mode (`http://192.168.0.8:8123` or `http://home.pk.local` via Nginx Proxy Manager). `host` mode enables transparent auto-discovery of local mDNS, SSDP, UPnP, and ONVIF devices:
+
+1. **First Access and Administrator Account:**
+   - Open in your browser: `http://home.pk.local` (or `http://192.168.0.8:8123`).
+   - Create your master administrator username and password.
+   - Confirm the time zone as **`America/Campo_Grande`** (UTC-4) and the metric system.
 
 2. **HACS (Home Assistant Community Store):**
-   - O HACS é a loja da comunidade que viabiliza integrações customizadas avançadas (como Xiaomi Miot e Alexa Media Player).
-   - **Instalação no container (executada no SSH do mini PC):**
+   - HACS is the community store that enables advanced custom integrations (such as Xiaomi Miot and Alexa Media Player).
+   - **Installation in the container (run over SSH on the mini PC):**
      ```bash
      sudo docker exec home-assistant_server_1 sh -c 'wget -O - https://get.hacs.xyz | bash -'
      sudo docker restart home-assistant_server_1
      ```
-   - **Ativação na interface web:**
-     - Vá em **Configurações** ⚙️ ➡️ **Dispositivos e Serviços** ➡️ **+ Adicionar Integração**.
-     - Pesquise por **HACS**, marque os termos de aceite e insira o código de autenticação gerado no link `github.com/login/device`.
+   - **Activation in the web interface:**
+     - Go to **Settings** ⚙️ ➡️ **Devices & Services** ➡️ **+ Add Integration**.
+     - Search for **HACS**, check the acceptance terms, and enter the authentication code generated at `github.com/login/device`.
 
-3. **Integração Robô Aspirador Xiaomi (Xiaomi Home):**
-   - No menu lateral **HACS** ➡️ **+ Explorar e baixar repositórios** ➡️ busque por **`Xiaomi Miot Auto`** e faça o download.
-   - Reinicie o Home Assistant.
-   - Em **Configurações ⚙️ ➡️ Dispositivos e Serviços ➡️ + Adicionar Integração**, selecione **Xiaomi Miot Auto**:
-     - Método de autenticação: **Log in with Xiaomi account**.
-     - Informe as credenciais da sua conta Xiaomi (e-mail/ID e senha) e o servidor (Brasil / `br` ou Outro).
-     - O robô aspirador é importado com mapa, sensores de desgaste de acessórios (escova, filtro), nível de bateria e controles completos de sucção e limpeza.
+3. **Xiaomi Robot Vacuum Integration (Xiaomi Home):**
+   - In the sidebar menu **HACS** ➡️ **+ Explore & download repositories** ➡️ search for **`Xiaomi Miot Auto`** and download it.
+   - Restart Home Assistant.
+   - In **Settings ⚙️ ➡️ Devices & Services ➡️ + Add Integration**, select **Xiaomi Miot Auto**:
+     - Authentication method: **Log in with Xiaomi account**.
+     - Enter your Xiaomi account credentials (email/ID and password) and the server (Brazil / `br` or Other).
+     - The robot vacuum is imported with map, accessory wear sensors (brush, filter), battery level, and full suction and cleaning controls.
 
-4. **Integração Câmeras ICSee (ONVIF / RTSP Local):**
-   - As câmeras compatíveis com o app **ICSee** (Xiongmai) operam nativamente por **ONVIF** e **RTSP** na rede local:
-     - **Porta ONVIF:** `8899`
-     - **Porta RTSP de Mídia:** `554`
-     - **Porta do App ICSee / NetSurveillance:** `34567`
-   - Em **Configurações ⚙️ ➡️ Dispositivos e Serviços ➡️ + Adicionar Integração**, busque por **ONVIF**:
-     - **Nome:** `Câmera ICSee` *(ou o cômodo correspondente)*.
-     - **Host:** IP local da câmera (ex: `192.168.0.4`).
-     - **Porta:** `8899` (ou `554`).
-     - **Usuário:** `admin`
-     - **Senha:** A senha cadastrada para a câmera no app ICSee.
-   - *Resultado:* Transmissão de vídeo ao vivo com baixa latência, snapshots e sensores de movimento disponíveis diretamente no dashboard do Home Assistant.
-   - **Dashboard Personalizado WebRTC + Controles PTZ + Gravação:**
-     Para criar um painel dedicado em tela cheia com vídeo de baixa latência, rotação da câmera (Pan/Tilt corrigido), botões de foto e gravação de vídeo de 30s com download direto:
-     1. Crie um painel do zero em **Configurações ➡️ Painéis** chamado `Câmeras`.
-     2. Adicione uma visualização com layout **Painel (cartão único)** e insira um cartão **Manual** com o código YAML:
+4. **ICSee Cameras Integration (Local ONVIF / RTSP):**
+   - Cameras compatible with the **ICSee** (Xiongmai) app natively support **ONVIF** and **RTSP** on the local network:
+     - **ONVIF Port:** `8899`
+     - **RTSP Media Port:** `554`
+     - **ICSee / NetSurveillance App Port:** `34567`
+   - In **Settings ⚙️ ➡️ Devices & Services ➡️ + Add Integration**, search for **ONVIF**:
+     - **Name:** `Câmera ICSee` *(or the corresponding room)*.
+     - **Host:** Camera's local IP (e.g., `192.168.0.4`).
+     - **Port:** `8899` (or `554`).
+     - **Username:** `admin`
+     - **Password:** The password configured for the camera in the ICSee app.
+   - *Result:* Low-latency live video streaming, snapshots, and motion sensors available directly on the Home Assistant dashboard.
+   - **Custom WebRTC Dashboard + PTZ Controls + Recording:**
+     To create a dedicated full-screen dashboard with low-latency video, camera rotation (corrected Pan/Tilt), snapshot buttons, and 30s video recording with direct download:
+     1. Create a dashboard from scratch in **Settings ➡️ Dashboards** named `Câmeras`.
+     2. Add a view with the **Panel (single card)** layout and insert a **Manual** card with the YAML code:
      ```yaml
      type: vertical-stack
      cards:
@@ -136,30 +138,30 @@ O **Home Assistant** roda na porta `:8123` em modo de rede `host` (`http://192.1
                action: url
                url_path: /local/recordings/ultimo_video.mp4
      ```
-     *(Os arquivos de mídia ficam disponíveis em `/local/recordings/` com rota permitida no `configuration.yaml` via `allowlist_external_dirs`).*
+     *(Media files are available at `/local/recordings/` with the route allowed in `configuration.yaml` via `allowlist_external_dirs`).*
 
-5. **Integração Alimentador Rojeco (Tuya / Smart Life):**
-   - O hardware dos alimentadores Rojeco é baseado na plataforma Tuya:
-     - O alimentador pode ser pareado pelo app **Tuya Smart** ou **Smart Life** (colocando-o em modo de pareamento com o botão de Wi-Fi pressionado por 5s).
-   - Em **Configurações ⚙️ ➡️ Dispositivos e Serviços ➡️ + Adicionar Integração**, selecione **Tuya**.
-   - Abra o app Tuya/Smart Life no smartphone, use a função de leitura de QR Code para ler o código na tela do Home Assistant e confirme a vinculação.
-   - *Resultado:* Entidades de acionamento manual de porções, acompanhamento de registros de alimentação e alertas de reservatório vazio.
+5. **Rojeco Pet Feeder Integration (Tuya / Smart Life):**
+   - Rojeco feeder hardware is based on the Tuya platform:
+     - The feeder can be paired via the **Tuya Smart** or **Smart Life** app (putting it into pairing mode by holding the Wi-Fi button for 5s).
+   - In **Settings ⚙️ ➡️ Devices & Services ➡️ + Add Integration**, select **Tuya**.
+   - Open the Tuya/Smart Life app on your smartphone, use the QR Code scanner to scan the code on the Home Assistant screen, and confirm linking.
+   - *Result:* Entities for manual portion dispensing, feeding log tracking, and empty-hopper alerts.
 
-6. **Integração Alexa (Amazon Echo - Anúncios por Voz e Mídia):**
-   - No **HACS** ➡️ **+ Explorar e baixar repositórios** ➡️ instale a integração **`Alexa Media Player`**.
-   - Reinicie o Home Assistant.
-   - Em **Configurações ⚙️ ➡️ Dispositivos e Serviços ➡️ + Adicionar Integração**, selecione **Alexa Media Player**:
-     - Insira seu e-mail e senha da Amazon.
-     - Domínio: **`amazon.com.br`**.
-     - Complete a verificação em duas etapas (2FA/OTP).
-   - *Resultado:* Suas caixas Echo funcionam como reprodutores de som e você pode criar automações com TTS (Text-to-Speech) para que a Alexa avise em voz alta quando o robô terminar de aspirar ou quando a comida dos gatos for servida.
+6. **Alexa Integration (Amazon Echo - Voice Announcements and Media):**
+   - In **HACS** ➡️ **+ Explore & download repositories** ➡️ install the **`Alexa Media Player`** integration.
+   - Restart Home Assistant.
+   - In **Settings ⚙️ ➡️ Devices & Services ➡️ + Add Integration**, select **Alexa Media Player**:
+     - Enter your Amazon email and password.
+     - Domain: **`amazon.com.br`**.
+     - Complete two-factor authentication (2FA/OTP).
+   - *Result:* Your Echo speakers work as media players and you can create TTS (Text-to-Speech) automations so Alexa announces out loud when the robot finishes vacuuming or when the cats' food is served.
 
-7. **Smart TVs Samsung & Projetor The Freestyle (Controle Remoto Tizen):**
-   - As TVs e projetores Samsung são integrados via protocolo websocket nativo (`samsungtv` / porta `8002`):
-     - **TV da Sala:** `media_player.tv_paumila_un70cu7700gxzd` / `remote.tv_paumila_un70cu7700gxzd` (IP `192.168.0.5`, MAC `1c:af:4a:d4:c6:e2`).
-     - **Projetor Paumila:** `media_player.projetor_paumila_sp_lsp3blaxza` / `remote.projetor_paumila_sp_lsp3blaxza` (IP `192.168.0.13`, MAC `80:8a:bd:2e:1a:d8`).
-   - O controle remoto D-Pad utiliza o serviço unificado `remote.send_command` enviando comandos diretos (`KEY_UP`, `KEY_DOWN`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_ENTER`, `KEY_HOME`, `KEY_RETURN`, teclas numéricas e cores de teletexto `KEY_RED`, `KEY_GREEN`, `KEY_YELLOW`, `KEY_CYAN`).
-   - **Modelo YAML do Controle Remoto (TV da Sala):**
+7. **Samsung Smart TVs & The Freestyle Projector (Tizen Remote Control):**
+   - Samsung TVs and projectors are integrated via native websocket protocol (`samsungtv` / port `8002`):
+     - **Living Room TV:** `media_player.tv_paumila_un70cu7700gxzd` / `remote.tv_paumila_un70cu7700gxzd` (IP `192.168.0.5`, MAC `1c:af:4a:d4:c6:e2`).
+     - **Paumila Projector:** `media_player.projetor_paumila_sp_lsp3blaxza` / `remote.projetor_paumila_sp_lsp3blaxza` (IP `192.168.0.13`, MAC `80:8a:bd:2e:1a:d8`).
+   - The D-Pad remote control uses the unified `remote.send_command` service sending direct commands (`KEY_UP`, `KEY_DOWN`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_ENTER`, `KEY_HOME`, `KEY_RETURN`, number keys, and teletext colors `KEY_RED`, `KEY_GREEN`, `KEY_YELLOW`, `KEY_CYAN`).
+   - **Remote Control YAML Template (Living Room TV):**
      ```yaml
      type: vertical-stack
      cards:
@@ -428,7 +430,7 @@ O **Home Assistant** roda na porta `:8123` em modo de rede `host` (`http://192.1
            - type: button
              icon: mdi:blank
      ```
-   - **Modelo YAML do Controle Remoto (Projetor Paumila):**
+   - **Remote Control YAML Template (Paumila Projector):**
      ```yaml
      type: vertical-stack
      cards:

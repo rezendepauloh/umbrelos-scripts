@@ -1,90 +1,92 @@
-# 💾 Backups, Retenção (7 Snapshots) e Sincronização com o Pop!_OS
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](backups_retencao_e_sincronizacao.pt-BR.md)
 
-Guia operacional completo da rotina de backups consolidados do Homelab (`disk3` no Mini PC + espelho incremental no Pop!_OS), explicando frequência, política de retenção, proteção contra falhas de I/O e automação leve no desktop.
+# 💾 Backups, Retention (7 Snapshots), and Pop!_OS Synchronization
+
+Complete operational guide for the Homelab's consolidated backup routine (`disk3` on the Mini PC + incremental mirror on Pop!_OS), explaining frequency, retention policy, I/O failure protection, and lightweight desktop automation.
 
 ---
 
-## 1. Arquitetura e Frequência: Semanal vs. Diário
+## 1. Architecture and Frequency: Weekly vs. Daily
 
-O fluxo opera em **duas pontas complementares** (Regra 3-2-1):
+The workflow operates on **two complementary ends** (3-2-1 Rule):
 
-| Ponta | Serviço / Timer | Frequência | O que faz |
+| End | Service / Timer | Frequency | What it does |
 | :--- | :--- | :--- | :--- |
-| **Mini PC (`192.168.0.8`)** | `homelab-backup.timer` → `/data/bin/homelab-backup-semanal.sh` | **Semanal** (`Sun *-*-* 04:00:00`) | Gera dumps de todos os bancos (`immich`, `nextcloud`, `karteman`, `home-assistant`, `jellyfin`, etc.), copia configs e dados do `disk2` para o `disk3` com `--link-dest`, aplica retenção no `disk3` e tenta enviar ao Pop!_OS se estiver ligado. |
-| **Pop!_OS (`192.168.0.16`)** | `homelab-backup-sync.timer` → `homelab_auditar_e_sincronizar_backups.sh --auto` | **Diário** (`daily`, `Persistent=true`) | Roda de forma leve quando o PC é ligado, verifica via SSH se há snapshots novos e validados (`.backup_complete`) no `disk3`, puxa apenas as diferenças via `rsync` + `--link-dest` para `/mnt/storage_930/Backups_Homelab` e garante a retenção nos dois lados. |
+| **Mini PC (`192.168.0.8`)** | `homelab-backup.timer` → `/data/bin/homelab-backup-semanal.sh` | **Weekly** (`Sun *-*-* 04:00:00`) | Generates dumps of all databases (`immich`, `nextcloud`, `karteman`, `home-assistant`, `jellyfin`, etc.), copies configs and data from `disk2` to `disk3` with `--link-dest`, applies retention on `disk3`, and attempts to push to Pop!_OS if it is powered on. |
+| **Pop!_OS (`192.168.0.16`)** | `homelab-backup-sync.timer` → `homelab_auditar_e_sincronizar_backups.sh --auto` | **Daily** (`daily`, `Persistent=true`) | Runs lightly when the PC is turned on, checks via SSH if there are new validated snapshots (`.backup_complete`) on `disk3`, pulls only the differences via `rsync` + `--link-dest` to `/mnt/storage_930/Backups_Homelab`, and enforces retention on both sides. |
 
 > [!NOTE]
-> **Por que o servidor às vezes dispara backup após um reboot?**
-> No `umbrelOS` (Rugix OS com raiz imutável), `/var/lib/systemd/timers/` é volátil e é zerado a cada reinicialização. Como `homelab-backup.timer` possui `Persistent=true`, o `systemd` interpreta após o boot que o ciclo de domingo ficou pendente e dispara o serviço. Como os snapshots usam `--link-dest`, execuções incrementais levam apenas alguns minutos.
+> **Why does the server sometimes trigger a backup after a reboot?**
+> On `umbrelOS` (Rugix OS with an immutable root), `/var/lib/systemd/timers/` is volatile and is wiped on every reboot. Since `homelab-backup.timer` has `Persistent=true`, `systemd` interprets after boot that the Sunday cycle was missed and triggers the service. Because snapshots use `--link-dest`, incremental runs take only a few minutes.
 
-### Como alterar a frequência do servidor para Diário (opcional)
-Se preferir gerar snapshots **diários** no `disk3` em vez de semanais:
-1. Em [scripts/daemons/homelab-daemon.sh](../../scripts/daemons/homelab-daemon.sh), altere `OnCalendar=Sun *-*-* 04:00:00` para `OnCalendar=*-*-* 04:00:00` (todo dia às 04:00).
-2. Reaplique o unit no servidor (`/etc/systemd/system/homelab-backup.timer`) e execute `sudo systemctl daemon-reload && sudo systemctl restart homelab-backup.timer`.
-
----
-
-## 2. Política de Retenção e Staging Atômico
-
-A variável `BACKUP_RETENTION_DAYS=7` (em `config.env` / `/data/config.env`, com suporte também a `BACKUP_RETENTION_COUNT`) define o **número máximo de snapshots `backup_*` mantidos** (7 no `disk3` e 7 no Pop!_OS — ao concluir o 8º, o mais antigo é removido).
-
-Para evitar que quedas ou falhas de `rsync` quebrem a cadeia de hardlinks ou acumulem pastas órfãs:
-
-- **Staging atômico (`.inprogress_backup_*`):** O backup é gravado inicialmente em `/home/umbrel/umbrel/external/disk3/backups/.inprogress_backup_<TIMESTAMP>`. Somente após todos os dumps e `rsync`s terminarem sem erro fatal é gravado o arquivo marcador `.backup_complete` e a pasta é renomeada para `backup_<TIMESTAMP>`.
-- **Retomada segura:** Se um backup grande for interrompido no meio, a próxima execução usa o último `backup_*` válido como base primária de `--link-dest` e o último `.inprogress_backup_*` como base secundária de retomada, limpando o staging antigo após concluir.
-- **Retenção garantida:** A limpeza dos snapshots excedentes usa ordenação cronológica determinística pelo nome (`find ... -name 'backup_*' | sort -r`) e executa **mesmo que o backup atual ou a sincronização remota falhem**.
-- **Tolerância a código `24` do `rsync`:** Arquivos temporários que somem durante a cópia (como WAL/SHM de bancos SQLite ativos) registram apenas aviso e não abortam mais a rotina.
+### How to change the server frequency to Daily (optional)
+If you prefer generating **daily** snapshots on `disk3` instead of weekly:
+1. In [scripts/daemons/homelab-daemon.sh](../../scripts/daemons/homelab-daemon.sh), change `OnCalendar=Sun *-*-* 04:00:00` to `OnCalendar=*-*-* 04:00:00` (every day at 04:00).
+2. Reapply the unit on the server (`/etc/systemd/system/homelab-backup.timer`) and run `sudo systemctl daemon-reload && sudo systemctl restart homelab-backup.timer`.
 
 ---
 
-## 3. Automação Leve no Pop!_OS (`systemd --user timer`)
+## 2. Retention Policy and Atomic Staging
 
-Para evitar gargalos de CPU, disco e rede durante o uso normal da workstation, a varredura e sincronização no Pop!_OS roda via `systemd --user` em prioridade mínima:
+The variable `BACKUP_RETENTION_DAYS=7` (in `config.env` / `/data/config.env`, also supporting `BACKUP_RETENTION_COUNT`) defines the **maximum number of `backup_*` snapshots retained** (7 on `disk3` and 7 on Pop!_OS — upon completing the 8th, the oldest is removed).
 
-- **Units instalados:**
+To prevent power outages or `rsync` failures from breaking the hardlink chain or accumulating orphaned folders:
+
+- **Atomic staging (`.inprogress_backup_*`):** The backup is initially written to `/home/umbrel/umbrel/external/disk3/backups/.inprogress_backup_<TIMESTAMP>`. Only after all dumps and `rsync` runs complete without fatal errors is the `.backup_complete` marker file written and the folder renamed to `backup_<TIMESTAMP>`.
+- **Safe resume:** If a large backup is interrupted halfway, the next run uses the last valid `backup_*` as the primary `--link-dest` base and the last `.inprogress_backup_*` as a secondary resume base, cleaning up the old staging folder upon completion.
+- **Guaranteed retention:** Cleanup of excess snapshots uses deterministic chronological sorting by name (`find ... -name 'backup_*' | sort -r`) and runs **even if the current backup or remote synchronization fails**.
+- **Tolerance for `rsync` exit code `24`:** Temporary files that vanish during copying (such as WAL/SHM files from active SQLite databases) only log a warning and no longer abort the routine.
+
+---
+
+## 3. Lightweight Automation on Pop!_OS (`systemd --user timer`)
+
+To avoid CPU, disk, and network bottlenecks during normal workstation use, scanning and synchronization on Pop!_OS runs via `systemd --user` at lowest priority:
+
+- **Installed units:**
   - `~/.config/systemd/user/homelab-backup-sync.service` (`Nice=19`, `IOSchedulingClass=idle`, `CPUQuota=35%`, `nice -n 19 ionice -c3`, `--bwlimit=20000` KB/s)
   - `~/.config/systemd/user/homelab-backup-sync.timer` (`OnCalendar=daily`, `Persistent=true`, `RandomizedDelaySec=10min`)
-- **Comportamento fora de casa:** Em modo `--auto`, se o Mini PC (`192.168.0.8`) não responder ao SSH em 5 segundos, o serviço registra o aviso no log e encerra com código `0` (sem marcar falha no systemd).
-- **Log local:** `~/.local/state/homelab-backup-sync.log`.
+- **Away-from-home behavior:** In `--auto` mode, if the Mini PC (`192.168.0.8`) does not respond to SSH within 5 seconds, the service logs a warning and exits with code `0` (without marking a failure in systemd).
+- **Local log:** `~/.local/state/homelab-backup-sync.log`.
 
 ---
 
-## 4. Comandos Úteis de Operação e Diagnóstico
+## 4. Useful Operation and Diagnostic Commands
 
-### No Pop!_OS (Desktop)
+### On Pop!_OS (Desktop)
 ```bash
-# Auditar bancos, fotos e snapshots pendentes sem transferir dados
+# Audit databases, photos, and pending snapshots without transferring data
 ./scripts/utils/homelab_auditar_e_sincronizar_backups.sh --check
 
-# Forçar sincronização manual imediata (com progresso)
+# Force immediate manual synchronization (with progress)
 ./scripts/utils/homelab_auditar_e_sincronizar_backups.sh --sync
 
-# Verificar agendamento e última execução do timer leve
+# Check schedule and last run of the lightweight timer
 systemctl --user list-timers homelab-backup-sync.timer --all
 systemctl --user status homelab-backup-sync.service
 tail -n 50 ~/.local/state/homelab-backup-sync.log
 ```
 
-### No Mini PC (`ssh umbrel@192.168.0.8`)
+### On the Mini PC (`ssh umbrel@192.168.0.8`)
 ```bash
-# Ver log da rotina consolidada no servidor
+# View the consolidated routine log on the server
 source /data/config.env && echo "$SYSTEM_PASSWORD" | sudo -S tail -n 80 /data/homelab-backup.log
 
-# Disparar um snapshot completo manualmente em background via systemd
+# Manually trigger a full snapshot in the background via systemd
 source /data/config.env && echo "$SYSTEM_PASSWORD" | sudo -S systemctl start --no-block homelab-backup.service
 
-# Acompanhar execução e status do timer no servidor
+# Monitor execution and timer status on the server
 systemctl status homelab-backup.timer homelab-backup.service
 ```
 
 ---
 
-## 5. Diagnóstico Rápido: Erros de I/O no `disk3` (`ext4` read-only)
+## 5. Quick Troubleshooting: `disk3` I/O Errors (`ext4` read-only)
 
-O `disk3` (`Samsung S2 Portable`, `UUID=e106affb-35da-4e93-a92d-e1ef5df32bb5`) limita a gravação a `--bwlimit=15000` (15 MB/s) para não sobrecarregar a ponte USB 2.0. Caso ocorra queda de energia ou desconexão USB e o `disk3` entre em `Input/output error` / `read-only`:
+`disk3` (`Samsung S2 Portable`, `UUID=e106affb-35da-4e93-a92d-e1ef5df32bb5`) limits writes to `--bwlimit=15000` (15 MB/s) so as not to overload the USB 2.0 bridge. If a power outage or USB disconnect occurs and `disk3` enters `Input/output error` / `read-only` mode:
 
 ```bash
-# No Mini PC (ssh umbrel@192.168.0.8)
+# On the Mini PC (ssh umbrel@192.168.0.8)
 source /data/config.env
 echo "$SYSTEM_PASSWORD" | sudo -S bash -c '
   umount /home/umbrel/umbrel/external/disk3
@@ -94,5 +96,4 @@ echo "$SYSTEM_PASSWORD" | sudo -S bash -c '
 ```
 
 > [!TIP]
-> Se o `disk3` voltar a apresentar erros `DID_ERROR` no `dmesg` sob escrita contínua, conecte-o diretamente a uma porta USB 3.0 traseira do Mini PC (evitando hubs USB 2.0 sem alimentação externa).
-
+> If `disk3` continues to show `DID_ERROR` messages in `dmesg` under sustained writes, plug it directly into a rear USB 3.0 port on the Mini PC (avoiding unpowered USB 2.0 hubs).

@@ -1,20 +1,22 @@
-# Guia: Cloudflare Tunnels para Acesso Remoto (Homelab umbrelOS)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](cloudflare_tunnels_acesso_remoto.pt-BR.md)
 
-Este documento documenta o uso de **Cloudflare Tunnels (Zero Trust)** para publicação segura de serviços do homelab, contornando firewalls corporativos restritivos (como o Fortinet do MPMS) sem abrir portas no roteador residencial (CGNAT/NAT) e com custo zero.
+# Guide: Cloudflare Tunnels for Remote Access (Homelab umbrelOS)
 
----
-
-## 1. Por que o Cloudflare Tunnel?
-
-- **Zero Port-Forwarding:** O túnel estabelece conexões apenas de saída (*outbound*) para a rede global da Cloudflare via porta TCP `443`.
-- **Bypass de Firewalls Corporativos:** Como o tráfego utiliza certificados públicos da Cloudflare e protocolo HTTPS padrão na porta 443, firewalls com bloqueio de VPN (como FortiGate bloqueando WireGuard/Tailscale) tratam o tráfego como navegação web comum.
-- **Custo:** 100% gratuito no plano Cloudflare Zero Trust Free.
+This document covers using **Cloudflare Tunnels (Zero Trust)** to securely publish homelab services, bypassing restrictive corporate firewalls (such as the MPMS Fortinet firewall) without opening ports on the home router (CGNAT/NAT) and at zero cost.
 
 ---
 
-## 2. Modalidade 1: Quick Tunnel (TryCloudflare) — Testes Rápidos sem Domínio
+## 1. Why Cloudflare Tunnel?
 
-Ideal para testes rápidos ou compartilhamento temporário sem necessidade de cadastro de domínio:
+- **Zero Port-Forwarding:** The tunnel establishes outbound-only connections to Cloudflare's global network over TCP port `443`.
+- **Corporate Firewall Bypass:** Because traffic uses public Cloudflare certificates and standard HTTPS on port 443, firewalls that block VPNs (such as FortiGate blocking WireGuard/Tailscale) treat the traffic as ordinary web browsing.
+- **Cost:** 100% free on the Cloudflare Zero Trust Free plan.
+
+---
+
+## 2. Mode 1: Quick Tunnel (TryCloudflare) — Quick Tests Without a Domain
+
+Ideal for quick tests or temporary sharing without needing to register a domain:
 
 ```bash
 docker run -d \
@@ -24,29 +26,29 @@ docker run -d \
   cloudflare/cloudflared:latest tunnel --url http://karteman-app:8081
 ```
 
-Para descobrir a URL gerada:
+To find the generated URL:
 ```bash
 docker logs cloudflare-quick-tunnel 2>&1 | grep -o 'https://.*trycloudflare.com'
 ```
 
-*Nota: A cada reinício do container uma nova URL aleatória é gerada.*
+*Note: A new random URL is generated each time the container restarts.*
 
 ---
 
-## 3. Modalidade 2: Cloudflare Tunnel Persistente (com Domínio Fixo)
+## 3. Mode 2: Persistent Cloudflare Tunnel (with a Fixed Domain)
 
-Para ter URLs fixas e permanentes (ex: `karteman.seudominio.com`, `jellyfin.seudominio.com`):
+To have fixed, permanent URLs (e.g., `karteman.yourdomain.com`, `jellyfin.yourdomain.com`):
 
-### Passo a Passo:
-1. **Criar conta gratuita na Cloudflare:**
-   - Acesse [dash.cloudflare.com](https://dash.cloudflare.com/) e cadastre um domínio (ex: `.com.br`, `.com` ou subdomínio delegado).
-2. **Criar o Túnel no painel Zero Trust:**
-   - Vá em **Zero Trust** ➡️ **Networks** ➡️ **Tunnels**.
-   - Clique em **Create a Tunnel** ➡️ Selecione **Cloudflared**.
-   - Dê um nome ao túnel (ex: `homelab-umbrel`).
-   - Copie o token do túnel fornecido na tela (ex: `eyJh...`).
-3. **Adicionar o container ao Docker Compose:**
-   No arquivo `compose/management/docker-compose.yml`:
+### Step by Step:
+1. **Create a free Cloudflare account:**
+   - Go to [dash.cloudflare.com](https://dash.cloudflare.com/) and register a domain (e.g., `.com.br`, `.com`, or a delegated subdomain).
+2. **Create the Tunnel in the Zero Trust dashboard:**
+   - Go to **Zero Trust** ➡️ **Networks** ➡️ **Tunnels**.
+   - Click **Create a Tunnel** ➡️ Select **Cloudflared**.
+   - Give the tunnel a name (e.g., `homelab-umbrel`).
+   - Copy the tunnel token displayed on screen (e.g., `eyJh...`).
+3. **Add the container to Docker Compose:**
+   In `compose/management/docker-compose.yml`:
    ```yaml
      cloudflared:
        image: cloudflare/cloudflared:latest
@@ -56,19 +58,18 @@ Para ter URLs fixas e permanentes (ex: `karteman.seudominio.com`, `jellyfin.seud
        networks:
          - homelab_network
    ```
-4. **Cadastrar as Rotas Públicas (Public Hostnames):**
-   No painel da Cloudflare:
-   - Subdomínio: `karteman` | Domínio: `seudominio.com` ➡️ URL do serviço: `http://karteman-app:8081`
-   - Subdomínio: `investimentos` | Domínio: `seudominio.com` ➡️ URL do serviço: `http://paulo-investimentos-app:8094`
-   - Subdomínio: `jellyfin` | Domínio: `seudominio.com` ➡️ URL do serviço: `http://192.168.0.8:8096`
+4. **Register Public Routes (Public Hostnames):**
+   In the Cloudflare dashboard:
+   - Subdomain: `karteman` | Domain: `yourdomain.com` ➡️ Service URL: `http://karteman-app:8081`
+   - Subdomain: `investimentos` | Domain: `yourdomain.com` ➡️ Service URL: `http://paulo-investimentos-app:8094`
+   - Subdomain: `jellyfin` | Domain: `yourdomain.com` ➡️ Service URL: `http://192.168.0.8:8096`
 
 ---
 
-## 4. Camada de Autenticação Extra (Cloudflare Access)
+## 4. Extra Authentication Layer (Cloudflare Access)
 
-Para proteger seus serviços públicos sem expor a tela de login diretamente para a internet:
-1. No painel Zero Trust, vá em **Access** ➡️ **Applications**.
-2. Adicione sua URL (`karteman.seudominio.com`).
-3. Crie uma política permitindo apenas o seu e-mail pessoal via código OTP (One-Time PIN).
-4. Ao acessar pelo trabalho, você digita seu e-mail, recebe um código de 6 dígitos e navega com total segurança.
-
+To protect your public services without exposing the login screen directly to the internet:
+1. In the Zero Trust dashboard, go to **Access** ➡️ **Applications**.
+2. Add your URL (`karteman.yourdomain.com`).
+3. Create a policy allowing only your personal email via an OTP (One-Time PIN) code.
+4. When accessing from work, enter your email, receive a 6-digit code, and browse securely.

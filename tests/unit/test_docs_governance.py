@@ -1,32 +1,40 @@
 # -*- coding: utf-8 -*-
 """
-Testes Unitários: Barreira Automática de Documentação ("Docs as Code").
+Testes Unitários: Barreira Automática de Documentação ("Docs as Code" & Bilíngue).
 
-Garante que a documentação do repositório permaneça 100% sincronizada com o código:
-1. Nenhum arquivo em Docs/ fique órfão (indexado em Docs/README.md e README.md).
+Garante que a documentação do repositório permaneça 100% sincronizada com o código e nos dois idiomas (EN + PT-BR):
+1. Nenhum arquivo em Docs/ (.md ou .pt-BR.md) fique órfão (indexado em Docs/README.md + README.md e Docs/README.pt-BR.md + README.pt-BR.md).
 2. Todos os módulos, daemons, utilitários e arquivos de teste estejam listados na documentação principal.
-3. Nenhum link Markdown relativo quebrado em README.md, AGENTS.md ou Docs/**/*.md.
-4. Todo arquivo .md em Docs/ possua um título # H1 válido.
+3. Nenhum link Markdown relativo ou referência a imagem quebrada em README.md, README.pt-BR.md, AGENTS.md, tests/README*, config/ssl/README* ou Docs/**/*.md.
+4. Todo arquivo .md e .pt-BR.md em Docs/ (e READMEs) possua um título # H1 válido.
 5. Todas as variáveis de ambiente de configuração lidas no Compose e setup_umbrelos.sh estejam no config.env.example.
 6. Todas as referências <!-- doc-ref: caminho/arquivo::simbolo --> apontem para arquivos e símbolos existentes.
-7. Todas as flags CLI (--flag) do orquestrador principal (setup_umbrelos.sh) estejam documentadas no README.md.
+7. Todas as flags CLI (--flag) do orquestrador principal (setup_umbrelos.sh) estejam documentadas em README.md e README.pt-BR.md.
+8. Paridade bilíngue 1:1 (EN <-> PT-BR) validada via scripts/check-docs-i18n.sh.
 """
 
 import ast
 import glob
 import os
 import re
+import subprocess
 import unittest
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DOCS_DIR = os.path.join(ROOT_DIR, 'Docs')
 README_MD = os.path.join(ROOT_DIR, 'README.md')
+README_PT_MD = os.path.join(ROOT_DIR, 'README.pt-BR.md')
 DOCS_README_MD = os.path.join(DOCS_DIR, 'README.md')
+DOCS_README_PT_MD = os.path.join(DOCS_DIR, 'README.pt-BR.md')
 AGENTS_MD = os.path.join(ROOT_DIR, 'AGENTS.md')
 TEST_GUIDE_MD = os.path.join(DOCS_DIR, 'testes', 'suite_de_testes_e_integridade.md')
 TESTS_README_MD = os.path.join(ROOT_DIR, 'tests', 'README.md')
+TESTS_README_PT_MD = os.path.join(ROOT_DIR, 'tests', 'README.pt-BR.md')
+SSL_README_MD = os.path.join(ROOT_DIR, 'config', 'ssl', 'README.md')
+SSL_README_PT_MD = os.path.join(ROOT_DIR, 'config', 'ssl', 'README.pt-BR.md')
 CONFIG_EXAMPLE = os.path.join(ROOT_DIR, 'config.env.example')
 SETUP_SCRIPT = os.path.join(ROOT_DIR, 'setup_umbrelos.sh')
+I18N_CHECK_SCRIPT = os.path.join(ROOT_DIR, 'scripts', 'check-docs-i18n.sh')
 
 
 def _read_text(path):
@@ -70,36 +78,55 @@ def _symbol_exists_in_code(filepath, symbol):
 
 
 class TestDocsAsCodeGovernance(unittest.TestCase):
-    """Barreira automática de governança Docs as Code."""
+    """Barreira automática de governança Docs as Code e Documentação Bilíngue."""
 
     def test_01_no_orphan_docs_files(self):
-        """Nenhum arquivo .md em Docs/ pode ficar órfão (deve constar em Docs/README.md e README.md)."""
-        docs_readme = _read_text(DOCS_README_MD)
-        root_readme = _read_text(README_MD)
+        """Nenhum arquivo .md ou .pt-BR.md em Docs/ pode ficar órfão nos respectivos índices."""
+        docs_readme_en = _read_text(DOCS_README_MD)
+        root_readme_en = _read_text(README_MD)
+        docs_readme_pt = _read_text(DOCS_README_PT_MD)
+        root_readme_pt = _read_text(README_PT_MD)
         doc_files = sorted(glob.glob(os.path.join(DOCS_DIR, '**', '*.md'), recursive=True))
 
-        orphans_docs_readme = []
-        orphans_root_readme = []
+        orphans_docs_en = []
+        orphans_root_en = []
+        orphans_docs_pt = []
+        orphans_root_pt = []
 
         for doc_path in doc_files:
             rel_repo = os.path.relpath(doc_path, ROOT_DIR)
-            if rel_repo == os.path.join('Docs', 'README.md'):
-                continue
             rel_docs = os.path.relpath(doc_path, DOCS_DIR)
             basename = os.path.basename(doc_path)
 
-            if rel_docs not in docs_readme and basename not in docs_readme:
-                orphans_docs_readme.append(rel_repo)
-            if rel_repo not in root_readme and rel_docs not in root_readme and basename not in root_readme:
-                orphans_root_readme.append(rel_repo)
+            if rel_repo in (os.path.join('Docs', 'README.md'), os.path.join('Docs', 'README.pt-BR.md')):
+                continue
+
+            if doc_path.endswith('.pt-BR.md'):
+                if rel_docs not in docs_readme_pt and basename not in docs_readme_pt:
+                    orphans_docs_pt.append(rel_repo)
+                if rel_repo not in root_readme_pt and rel_docs not in root_readme_pt and basename not in root_readme_pt:
+                    orphans_root_pt.append(rel_repo)
+            else:
+                if rel_docs not in docs_readme_en and basename not in docs_readme_en:
+                    orphans_docs_en.append(rel_repo)
+                if rel_repo not in root_readme_en and rel_docs not in root_readme_en and basename not in root_readme_en:
+                    orphans_root_en.append(rel_repo)
 
         self.assertEqual(
-            orphans_docs_readme, [],
-            f"Arquivos em Docs/ órfãos (ausentes em Docs/README.md): {orphans_docs_readme}"
+            orphans_docs_en, [],
+            f"Arquivos EN em Docs/ órfãos (ausentes em Docs/README.md): {orphans_docs_en}"
         )
         self.assertEqual(
-            orphans_root_readme, [],
-            f"Arquivos em Docs/ órfãos (ausentes em README.md): {orphans_root_readme}"
+            orphans_root_en, [],
+            f"Arquivos EN em Docs/ órfãos (ausentes em README.md): {orphans_root_en}"
+        )
+        self.assertEqual(
+            orphans_docs_pt, [],
+            f"Arquivos PT-BR em Docs/ órfãos (ausentes em Docs/README.pt-BR.md): {orphans_docs_pt}"
+        )
+        self.assertEqual(
+            orphans_root_pt, [],
+            f"Arquivos PT-BR em Docs/ órfãos (ausentes em README.pt-BR.md): {orphans_root_pt}"
         )
 
     def test_02_all_modules_scripts_and_tests_documented(self):
@@ -141,14 +168,20 @@ class TestDocsAsCodeGovernance(unittest.TestCase):
         )
 
     def test_03_no_broken_relative_markdown_links(self):
-        """Não deve existir nenhum link Markdown relativo quebrado em README.md, AGENTS.md ou Docs/**/*.md."""
-        md_files = [README_MD, AGENTS_MD] + sorted(
+        """Não deve existir nenhum link Markdown relativo ou imagem quebrada em ambos os idiomas."""
+        md_files = [
+            README_MD, README_PT_MD, AGENTS_MD,
+            TESTS_README_MD, TESTS_README_PT_MD,
+            SSL_README_MD, SSL_README_PT_MD,
+        ] + sorted(
             glob.glob(os.path.join(DOCS_DIR, '**', '*.md'), recursive=True)
         )
-        link_re = re.compile(r'\[[^\]]*\]\(([^)]+)\)')
+        link_re = re.compile(r'!?\[[^\]]*\]\(([^)]+)\)')
         broken = []
 
         for md_path in md_files:
+            if not os.path.exists(md_path):
+                continue
             rel_md = os.path.relpath(md_path, ROOT_DIR)
             in_code_block = False
             with open(md_path, 'r', encoding='utf-8') as f:
@@ -172,12 +205,14 @@ class TestDocsAsCodeGovernance(unittest.TestCase):
 
         self.assertEqual(
             broken, [],
-            "Links Markdown relativos quebrados encontrados:\n  " + "\n  ".join(broken)
+            "Links Markdown relativos ou imagens quebradas encontrados:\n  " + "\n  ".join(broken)
         )
 
     def test_04_all_docs_have_valid_h1_title(self):
-        """Todo arquivo .md em Docs/ deve conter um título '# H1' válido."""
-        doc_files = sorted(glob.glob(os.path.join(DOCS_DIR, '**', '*.md'), recursive=True))
+        """Todo arquivo .md e .pt-BR.md em Docs/ (e READMEs) deve conter um título '# H1' válido."""
+        doc_files = [README_MD, README_PT_MD] + sorted(
+            glob.glob(os.path.join(DOCS_DIR, '**', '*.md'), recursive=True)
+        )
         missing_h1 = []
         for doc_path in doc_files:
             if not re.search(r'^#\s+\S', _read_text(doc_path), re.M):
@@ -185,7 +220,7 @@ class TestDocsAsCodeGovernance(unittest.TestCase):
 
         self.assertEqual(
             missing_h1, [],
-            f"Arquivos em Docs/ sem título '# H1' válido: {missing_h1}"
+            f"Arquivos de documentação sem título '# H1' válido: {missing_h1}"
         )
 
     def test_05_config_env_vars_documented_in_example(self):
@@ -210,7 +245,7 @@ class TestDocsAsCodeGovernance(unittest.TestCase):
 
     def test_06_doc_ref_markers_point_to_existing_symbols(self):
         """Todas as referências <!-- doc-ref: caminho/arquivo::simbolo --> devem apontar para arquivo e símbolo existentes."""
-        md_files = [README_MD, AGENTS_MD] + sorted(
+        md_files = [README_MD, README_PT_MD, AGENTS_MD] + sorted(
             glob.glob(os.path.join(DOCS_DIR, '**', '*.md'), recursive=True)
         )
         doc_ref_re = re.compile(r'<!--\s*doc-ref:\s*([^:\s]+)::([^\s]+)\s*-->')
@@ -244,17 +279,40 @@ class TestDocsAsCodeGovernance(unittest.TestCase):
         )
 
     def test_07_cli_flags_documented_in_readme(self):
-        """Todas as flags CLI (--flag) do orquestrador principal (setup_umbrelos.sh) devem estar documentadas no README.md."""
+        """Todas as flags CLI (--flag) do orquestrador principal (setup_umbrelos.sh) devem estar documentadas em README.md e README.pt-BR.md."""
         setup_content = _read_text(SETUP_SCRIPT)
-        root_readme = _read_text(README_MD)
+        root_readme_en = _read_text(README_MD)
+        root_readme_pt = _read_text(README_PT_MD)
 
         flags = sorted(set(re.findall(r'==\s*"(--[a-zA-Z0-9_-]+)"', setup_content)))
         self.assertGreater(len(flags), 0, "setup_umbrelos.sh deve expor ao menos uma flag CLI (--all).")
 
-        missing_flags = [flag for flag in flags if flag not in root_readme]
+        missing_en = [flag for flag in flags if flag not in root_readme_en]
+        missing_pt = [flag for flag in flags if flag not in root_readme_pt]
         self.assertEqual(
-            missing_flags, [],
-            f"Flags CLI de setup_umbrelos.sh não documentadas no README.md: {missing_flags}"
+            missing_en, [],
+            f"Flags CLI de setup_umbrelos.sh não documentadas no README.md: {missing_en}"
+        )
+        self.assertEqual(
+            missing_pt, [],
+            f"Flags CLI de setup_umbrelos.sh não documentadas no README.pt-BR.md: {missing_pt}"
+        )
+
+    def test_08_bilingual_docs_i18n_parity(self):
+        """Todo arquivo .md em inglês deve possuir par .pt-BR.md (e vice-versa) com seletor de idioma."""
+        self.assertTrue(
+            os.path.isfile(I18N_CHECK_SCRIPT),
+            f"Script de validação bilíngue ausente: {I18N_CHECK_SCRIPT}"
+        )
+        proc = subprocess.run(
+            [I18N_CHECK_SCRIPT],
+            cwd=ROOT_DIR,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(
+            proc.returncode, 0,
+            f"scripts/check-docs-i18n.sh falhou:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
         )
 
 

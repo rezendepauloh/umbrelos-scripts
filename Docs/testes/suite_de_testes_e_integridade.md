@@ -1,28 +1,30 @@
-# 🧪 Suíte Unificada de Testes e Integridade (Homelab umbrelOS)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](suite_de_testes_e_integridade.pt-BR.md)
 
-Este documento descreve a arquitetura, estrutura e o guia completo de execução da **Suíte de Testes Automatizada** do Homelab umbrelOS.
+# 🧪 Unified Test and Integrity Suite (Homelab umbrelOS)
 
-Seguindo o mesmo padrão arquitetural dos nossos projetos **Pop!_OS Workstation Setup**, **Espanso STI** e **Paulo Investimentos**, a suíte foi reformulada para oferecer:
-1. **Testes Unitários Locais:** Validação estática e sintática instantânea dos scripts Bash (`bash -n`), permissões de execução (`+x`), arquivos Docker Compose e templates de configuração, sem precisar de rede ou tocar no servidor.
-2. **Testes de Integração Remota:** Auditoria de infraestrutura no mini PC (`192.168.0.8`) cobrindo discos físicos, Samba, daemons de persistência, containers Docker, portas HTTP, túneis públicos zrok v2 e VPN Tailscale.
-3. **Runners Flexíveis:** Suporte tanto a runner moderno em Python (`run_all.py` com estatísticas ANSI detalhadas em milissegundos) quanto a wrapper executável em Bash (`run_all.sh`).
+This document describes the architecture, structure, and complete execution guide for the **Automated Test Suite** of the umbrelOS Homelab.
 
----
-
-## 🎯 Objetivo da Suíte
-
-Garantir validações automatizadas de ponta a ponta sem intervenção manual após eventos críticos como:
-1. Quedas de energia e reinicializações a frio (*dirty shutdowns*).
-2. Atualizações de sistema do umbrelOS ou pacotes do Debian.
-3. Criação ou atualização de stacks no Dockge.
-4. Manutenções nas conexões USB e cabos dos HDs externos.
-5. Edições em scripts de infraestrutura ou adições de novas variáveis/stacks.
+Following the same architectural pattern as our **Pop!_OS Workstation Setup**, **Espanso STI**, and **Paulo Investimentos** projects, the suite was redesigned to provide:
+1. **Local Unit Tests:** Instant static and syntax validation of Bash scripts (`bash -n`), execute permissions (`+x`), Docker Compose files, and configuration templates, without needing network access or touching the server.
+2. **Remote Integration Tests:** Infrastructure audit on the mini PC (`192.168.0.8`) covering physical disks, Samba, persistence daemons, Docker containers, HTTP ports, public zrok v2 tunnels, and Tailscale VPN.
+3. **Flexible Runners:** Support for both a modern Python runner (`run_all.py` with detailed ANSI millisecond statistics) and an executable Bash wrapper (`run_all.sh`).
 
 ---
 
-## 🏗️ Arquitetura e Estrutura de Diretórios
+## 🎯 Suite Objective
 
-A suíte está organizada no diretório [`tests/`](../../tests) com separação estrita entre testes unitários e de integração:
+Ensure automated end-to-end validations without manual intervention after critical events such as:
+1. Power outages and cold reboots (*dirty shutdowns*).
+2. umbrelOS system updates or Debian package upgrades.
+3. Creating or updating stacks in Dockge.
+4. Maintenance on USB connections and external HDD cables.
+5. Edits to infrastructure scripts or additions of new variables/stacks.
+
+---
+
+## 🏗️ Architecture and Directory Structure
+
+The suite is organized under the [`tests/`](../../tests) directory with a strict separation between unit and integration tests:
 
 <!-- doc-ref: tests/run_all.py::run_suite -->
 <!-- doc-ref: tests/unit/test_config_consistency.py::TestConfigAndArchitectureConsistency -->
@@ -30,86 +32,86 @@ A suíte está organizada no diretório [`tests/`](../../tests) com separação 
 
 ```text
 tests/
-├── run_all.py                      # Runner unificado Python com formatação ANSI, tempos e estatísticas
-├── run_all.sh                      # Wrapper executável Bash inteligente com detecção de flags
-├── README.md                       # Documentação técnica rápida de execução
-├── test_framework.sh               # Biblioteca core de asserções Bash e comandos remotos via SSH
+├── run_all.py                      # Unified Python runner with ANSI formatting, timings, and statistics
+├── run_all.sh                      # Smart executable Bash wrapper with flag detection
+├── README.md                       # Quick technical execution documentation
+├── test_framework.sh               # Core Bash assertion library and remote SSH commands
 │
-├── unit/                           # 🔧 TESTES UNITÁRIOS LOCAIS (Pop!_OS / Zero efeito colateral)
-│   ├── test_syntax.py              # Valida 'bash -n' em scripts, YAML do Compose, permissões (+x) e test_fix_mounts.sh
-│   ├── test_config_consistency.py  # Valida consistência de config.env.example, UUIDs, arquitetura unificada de .env e ausência de senhas
-│   ├── test_docs_governance.py     # Barreira automática "Docs as Code" (índices, links, H1, env vars, doc-ref, flags CLI)
-│   ├── test_versioning.py          # Valida formato SemVer de VERSION e exigência de bump em alterações funcionais
-│   ├── test_fix_mounts.sh          # Validação estática da persistência de bind mounts (--fix-mounts)
-│   └── test_reparar_discos.sh      # Validação de CLI e argumentos de homelab_reparar_discos.sh
+├── unit/                           # 🔧 LOCAL UNIT TESTS (Pop!_OS / Zero side effects)
+│   ├── test_syntax.py              # Validates 'bash -n' on scripts, Compose YAML, permissions (+x), and test_fix_mounts.sh
+│   ├── test_config_consistency.py  # Validates config.env.example consistency, UUIDs, unified .env architecture, and no leaked passwords
+│   ├── test_docs_governance.py     # Automated "Docs as Code" gate (indexes, links, H1, env vars, doc-ref, CLI flags)
+│   ├── test_versioning.py          # Validates VERSION SemVer format and required bump on functional changes
+│   ├── test_fix_mounts.sh          # Static validation of bind mount persistence (--fix-mounts)
+│   └── test_reparar_discos.sh      # CLI and argument validation for homelab_reparar_discos.sh
 │
-└── integration/                    # 🚀 TESTES DE INTEGRAÇÃO REMOTA (Mini PC 192.168.0.8 via SSH)
-    ├── test_homelab_integration.py # Ponte Python para orquestrar os testes de infraestrutura (com skipTest offline)
-    ├── test_storage_and_mounts.sh  # Testes de UUIDs de hardware, montagens e ausência de duplicatas
-    ├── test_samba_services.sh      # Testes de daemons (smbd/nmbd/wsdd2), chattr +i e shares SMB
-    ├── test_docker_stacks.sh       # Testes da homelab_network e status dos containers
-    ├── test_http_endpoints.sh      # Testes de códigos HTTP nas portas das aplicações web
-    ├── test_remote_tunnels.sh      # Testes dos túneis públicos zrok v2 e VPN Tailscale
-    ├── test_config_unification.sh  # Testes da unificação .env -> config.env, symlinks e compose configs sem warnings
-    └── test_betor_arr_hardlinks.sh # Testes do BeTor, integração Arr-Stack e suporte a hardlinks em /media
+└── integration/                    # 🚀 REMOTE INTEGRATION TESTS (Mini PC 192.168.0.8 via SSH)
+    ├── test_homelab_integration.py # Python bridge to orchestrate infrastructure tests (with offline skipTest)
+    ├── test_storage_and_mounts.sh  # Tests hardware UUIDs, mounts, and absence of duplicates
+    ├── test_samba_services.sh      # Tests daemons (smbd/nmbd/wsdd2), chattr +i, and SMB shares
+    ├── test_docker_stacks.sh       # Tests homelab_network and container statuses
+    ├── test_http_endpoints.sh      # Tests HTTP status codes on web application ports
+    ├── test_remote_tunnels.sh      # Tests public zrok v2 tunnels and Tailscale VPN
+    ├── test_config_unification.sh  # Tests .env -> config.env unification, symlinks, and warning-free compose configs
+    └── test_betor_arr_hardlinks.sh # Tests BeTor, Arr-Stack integration, and hardlink support on /media
 ```
 
 ---
 
-## 📋 O Que Cada Módulo Valida
+## 📋 What Each Module Validates
 
-| Módulo / Camada | Arquivo | Escopo de Validação |
+| Module / Layer | File | Validation Scope |
 | :--- | :--- | :--- |
-| **Unitários: Sintaxe & Mounts** | `unit/test_syntax.py`, `unit/test_fix_mounts.sh` | Valida sintaxe de todos os scripts `.sh` via `bash -n`, verifica permissão de execução (`+x`), shebangs, integridade sintática dos arquivos `docker-compose.yml` e consistência do modo `--fix-mounts`. |
-| **Unitários: Configs & Segurança** | `unit/test_config_consistency.py` | Valida variáveis obrigatórias no `config.env.example`, confere UUIDs de hardware contra o `AGENTS.md`, varre 100% dos arquivos rastreados no Git (`git ls-files`) contra vazamento de segredos e valida blindagens Fail-Closed (`ttyd`, `zrok`), bind local (`127.0.0.1`) de proxies internos e sanitização anti-Command Injection. |
-| **Unitários: Docs as Code** | `unit/test_docs_governance.py` | Garante governança contínua da documentação: ausência de arquivos órfãos em `Docs/`, listagem de módulos/scripts/testes, integridade de links Markdown relativos, títulos `# H1`, cobertura de variáveis em `config.env.example`, validação de `<!-- doc-ref: ... -->` via AST/regex e documentação de flags CLI. |
-| **Integração: Storage** | `integration/test_storage_and_mounts.sh` | Montagem de `disk1`, `disk2`, `disk3`; correspondência exata dos UUIDs de hardware (`fc0b5d7b-...` e `490440f1-...`); ausência de montagens duplicadas `*(2)`; bind mount nativo do Jellyfin em `/home/Downloads/media`. |
-| **Integração: Samba** | `integration/test_samba_services.sh` | Status `active` para `smbd`, `nmbd` e `wsdd2`; blindagem imutável do kernel (`chattr +i` no `/etc/samba/smb.conf`); listagem e conexão real nas shares `[Compartilhado]` e `[Midia]` via `smbclient`. |
-| **Integração: Docker** | `integration/test_docker_stacks.sh` | Presença da rede Docker `homelab_network`; status `running` para Dockge, Dozzle, qBittorrent, Prowlarr, Jackett, Radarr, Sonarr, Jellyseerr, Bazarr, Karteman, Evolution API, BeTor, Diários Oficiais, Investimentos, Jellyfin, Nextcloud, Immich, Tailscale e AdGuard. |
-| **Integração: HTTP** | `integration/test_http_endpoints.sh` | Respostas HTTP válidas (`200`, `301`, `302`, `307`) nas portas dos serviços locais e auditoria de autenticação do Web Terminal `ttyd` (`:7681` -> `401` sem credenciais, `401` com senha inválida e `200` com credenciais de `config.env`). |
-| **Integração: Túneis** | `integration/test_remote_tunnels.sh` | Verifica que o painel `umbrel-paulo` permanece bloqueado (`404`), que `diarios-paulo` e `investimentos-paulo` rejeitam acesso anônimo (`401`), que os 5 túneis públicos (`cloud-paulo`, `jellyfin-paulo`, `karteman-paulo`, `diarios-paulo`, `investimentos-paulo`) respondem online e que a VPN Tailscale (`100.88.159.41`) está operacional. |
-| **Integração: Configs** | `integration/test_config_unification.sh` | Valida integridade e permissões restritas (`600`/`640`) do `/data/config.env`, presença de variáveis do Compose, symlinks dinâmicos (`.env -> /data/config.env`) e executa `docker compose config` em todas as stacks garantindo ausência de avisos de variáveis vazias. |
-| **Integração: BeTor & Hardlinks** | `integration/test_betor_arr_hardlinks.sh` | Valida workers do BeTor, integração com Prowlarr/Radarr/Sonarr/qBittorrent e mount unificado `/media` para hardlinks no `disk1`. |
+| **Unit: Syntax & Mounts** | `unit/test_syntax.py`, `unit/test_fix_mounts.sh` | Validates syntax of all `.sh` scripts via `bash -n`, checks execute permission (`+x`), shebangs, syntactic integrity of `docker-compose.yml` files, and `--fix-mounts` mode consistency. |
+| **Unit: Configs & Security** | `unit/test_config_consistency.py` | Validates required variables in `config.env.example`, checks hardware UUIDs against `AGENTS.md`, scans 100% of Git-tracked files (`git ls-files`) for secret leaks, and validates Fail-Closed hardening (`ttyd`, `zrok`), local bind (`127.0.0.1`) of internal proxies, and anti-Command Injection sanitization. |
+| **Unit: Docs as Code** | `unit/test_docs_governance.py` | Enforces continuous documentation governance: no orphan files in `Docs/`, listing of modules/scripts/tests, integrity of relative Markdown links, `# H1` titles, variable coverage in `config.env.example`, `<!-- doc-ref: ... -->` validation via AST/regex, and CLI flag documentation. |
+| **Integration: Storage** | `integration/test_storage_and_mounts.sh` | Mounting of `disk1`, `disk2`, `disk3`; exact hardware UUID matching (`fc0b5d7b-...` and `490440f1-...`); absence of duplicate `*(2)` mounts; native Jellyfin bind mount at `/home/Downloads/media`. |
+| **Integration: Samba** | `integration/test_samba_services.sh` | `active` status for `smbd`, `nmbd`, and `wsdd2`; kernel immutable hardening (`chattr +i` on `/etc/samba/smb.conf`); listing and live connection to `[Compartilhado]` and `[Midia]` shares via `smbclient`. |
+| **Integration: Docker** | `integration/test_docker_stacks.sh` | Presence of Docker network `homelab_network`; `running` status for Dockge, Dozzle, qBittorrent, Prowlarr, Jackett, Radarr, Sonarr, Jellyseerr, Bazarr, Karteman, Evolution API, BeTor, Diários Oficiais, Investimentos, Jellyfin, Nextcloud, Immich, Tailscale, and AdGuard. |
+| **Integration: HTTP** | `integration/test_http_endpoints.sh` | Valid HTTP responses (`200`, `301`, `302`, `307`) on local service ports and authentication audit of the `ttyd` Web Terminal (`:7681` -> `401` without credentials, `401` with invalid password, and `200` with `config.env` credentials). |
+| **Integration: Tunnels** | `integration/test_remote_tunnels.sh` | Verifies that the `umbrel-paulo` dashboard remains blocked (`404`), that `diarios-paulo` and `investimentos-paulo` reject anonymous access (`401`), that all 5 public tunnels (`cloud-paulo`, `jellyfin-paulo`, `karteman-paulo`, `diarios-paulo`, `investimentos-paulo`) respond online, and that the Tailscale VPN (`100.88.159.41`) is operational. |
+| **Integration: Configs** | `integration/test_config_unification.sh` | Validates integrity and restricted permissions (`600`/`640`) of `/data/config.env`, presence of Compose variables, dynamic symlinks (`.env -> /data/config.env`), and runs `docker compose config` on all stacks ensuring no empty-variable warnings. |
+| **Integration: BeTor & Hardlinks** | `integration/test_betor_arr_hardlinks.sh` | Validates BeTor workers, Prowlarr/Radarr/Sonarr/qBittorrent integration, and unified `/media` mount for hardlinks on `disk1`. |
 
 ---
 
-## 🚀 Como Executar os Testes
+## 🚀 How to Run the Tests
 
-A suíte possui **detecção automática de ambiente**: identifica se está sendo executada a partir do Pop!_OS (disparando comandos remotos via SSH autenticado por chave) ou diretamente dentro do terminal do mini PC.
+The suite features **automatic environment detection**: it identifies whether it is running from Pop!_OS (dispatching remote commands over key-authenticated SSH) or directly inside the mini PC's terminal.
 
-### 💻 1. Executar Apenas Testes Unitários de Código (Local e Instantâneo)
-Ideal para verificar rapidamente se novos scripts foram criados com sintaxe válida e permissões corretas, sem depender de rede ou de conexão ao mini PC (executa em ~50ms):
+### 💻 1. Run Only Local Code Unit Tests (Local and Instant)
+Ideal for quickly verifying that new scripts have valid syntax and proper permissions, without depending on the network or connecting to the mini PC (runs in ~50ms):
 ```bash
 ./tests/run_all.sh --unit
-# ou via Python diretamente:
+# or directly via Python:
 python3 tests/run_all.py --unit
 ```
 
-### 🖥️ 2. Executar Apenas Testes de Integração no Servidor (Remoto)
-Conecta via SSH ao mini PC (`192.168.0.8`), executa checagens com privilégios adequados e audita periféricos, discos, containers, portas e túneis:
+### 🖥️ 2. Run Only Server Integration Tests (Remote)
+Connects via SSH to the mini PC (`192.168.0.8`), runs checks with appropriate privileges, and audits peripherals, disks, containers, ports, and tunnels:
 ```bash
 ./tests/run_all.sh --integration
-# ou via Python diretamente:
+# or directly via Python:
 python3 tests/run_all.py --integration
 ```
 
-### ⚡ 3. Executar a Suíte Completa de Ponta a Ponta (Recomendado)
-Executa a bateria unitária local e, em seguida, a bateria remota completa:
+### ⚡ 3. Run the Full End-to-End Suite (Recommended)
+Runs the local unit test battery followed by the full remote battery:
 ```bash
 ./tests/run_all.sh
-# ou:
+# or:
 python3 tests/run_all.py
 ```
 
-### 🐚 4. Executar no Modo Puramente Bash
-Caso esteja diretamente no servidor e queira rodar apenas os scripts `.sh` sem acionar o interpretador Python:
+### 🐚 4. Run in Pure Bash Mode
+If you are directly on the server and want to run only the `.sh` scripts without invoking the Python interpreter:
 ```bash
 ./tests/run_all.sh --bash
 ```
 
 ---
 
-## 📊 Exemplo da Saída de Execução
+## 📊 Sample Execution Output
 
 ```text
 ╔═══════════════════════════════════════════════════════════════╗
@@ -145,21 +147,21 @@ Caso esteja diretamente no servidor e queira rodar apenas os scripts `.sh` sem a
 
 ---
 
-## 🛠️ Manutenção e Adição de Novos Testes
+## 🛠️ Maintenance and Adding New Tests
 
-Para adicionar a validação de um novo serviço, aplicação ou túnel recém-adicionado:
+To add validation for a newly added service, application, or tunnel:
 
-1. **Novo Container Docker:** Abra [`tests/integration/test_docker_stacks.sh`](../../tests/integration/test_docker_stacks.sh) e adicione:
+1. **New Docker Container:** Open [`tests/integration/test_docker_stacks.sh`](../../tests/integration/test_docker_stacks.sh) and add:
    ```bash
-   check_container "nome-do-novo-container" "Descrição do Serviço"
+   check_container "name-of-new-container" "Service Description"
    ```
-2. **Nova Porta / Endpoint Web:** Abra [`tests/integration/test_http_endpoints.sh`](../../tests/integration/test_http_endpoints.sh) e adicione:
+2. **New Port / Web Endpoint:** Open [`tests/integration/test_http_endpoints.sh`](../../tests/integration/test_http_endpoints.sh) and add:
    ```bash
-   assert_http_status "Nome da Aplicação (:PORTA)" "http://${HOST_IP}:PORTA" "200|302"
+   assert_http_status "Application Name (:PORT)" "http://${HOST_IP}:PORT" "200|302"
    ```
-3. **Novo Túnel zrok v2:** Abra [`tests/integration/test_remote_tunnels.sh`](../../tests/integration/test_remote_tunnels.sh) e adicione:
+3. **New zrok v2 Tunnel:** Open [`tests/integration/test_remote_tunnels.sh`](../../tests/integration/test_remote_tunnels.sh) and add:
    ```bash
-   test_tunnel "Nome do Túnel" "https://subdominio.shares.zrok.io" "usuario:senha"
+   test_tunnel "Tunnel Name" "https://subdomain.shares.zrok.io" "user:password"
    ```
-4. **Novas Variáveis de Configuração:** Adicione a variável na lista `required_vars` em [`tests/unit/test_config_consistency.py`](../../tests/unit/test_config_consistency.py).
-5. Execute `./tests/run_all.sh` para confirmar que tudo passa com 100% de sucesso.
+4. **New Configuration Variables:** Add the variable to the `required_vars` list in [`tests/unit/test_config_consistency.py`](../../tests/unit/test_config_consistency.py).
+5. Run `./tests/run_all.sh` to confirm everything passes with 100% success.
