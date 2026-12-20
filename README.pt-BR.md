@@ -486,6 +486,7 @@ Para que você não precise de comandos complexos no terminal nem de auxílio de
 | **Faxina Docker** | Limpa imagens órfãs, volumes mortos e trunca logs excessivos (> 300MB) para liberar NVMe | `./scripts/utils/homelab_limpeza_docker.sh` |
 | **Inicializador Escalonado zrok** | Sobe os 5 túneis públicos zrok v2 com espaçamento de segurança contra rate limits da API pública | `./scripts/utils/start_zrok_tunnels.sh` |
 | **Auditor de Túneis Remotos** | Testa a conectividade externa dos 5 túneis zrok v2, blindagem do painel e Tailscale em segundos | `./scripts/utils/homelab_auditar_zrok.sh` |
+| **Reparo de Túneis Zrok** | Diagnostica e corrige automaticamente shares órfãos/presos e falhas de rate limit do zrok v2 | `./scripts/utils/homelab_reparar_zrok.sh --repair` |
 | **Validador de Docs Bilíngue** | Verifica paridade 1:1 entre documentação EN (`.md`) e PT-BR (`.pt-BR.md`) | `./scripts/check-docs-i18n.sh` |
 
 > 📖 **Manual Completo de Autonomia**: Acesse [Docs/guias/guia_autonomia_e_manutencao_remota.pt-BR.md](Docs/guias/guia_autonomia_e_manutencao_remota.pt-BR.md) para detalhes de cada utilitário.
@@ -597,6 +598,7 @@ umbrelos-scripts/
 │   │   ├── pos_instalacao_portas_e_testes.pt-BR.md     # Resumo de pós-instalação, portas e testes
 │   │   ├── recuperacao_hds_e_samba.pt-BR.md            # Recuperação de HDs externos e Samba pós-queda
 │   │   ├── reparo-discos-ext4.pt-BR.md                 # Diagnóstico e reparo ext4 (fsck.ext4) nos discos externos
+│   │   ├── reparo-zrok.pt-BR.md                        # Diagnóstico e reparo automático de túneis públicos zrok v2
 │   │   ├── restauracao_tailscale_serve.pt-BR.md        # Restauração das rotas HTTPS do Tailscale Serve
 │   │   ├── restauracao_nginx_proxy_manager.pt-BR.md    # Restauração dos Proxy Hosts do Nginx Proxy Manager
 │   │   ├── restauracao_samba.pt-BR.md                  # Restauração do smb.conf e trava imutável do Samba
@@ -628,6 +630,7 @@ umbrelos-scripts/
 │       ├── homelab_atualizar_stacks.sh            # Pull e deploy das stacks Docker gerenciadas
 │       ├── homelab_auditar_e_sincronizar_backups.sh # Auditoria e sincronização de backups disk3 <-> Pop!_OS
 │       ├── homelab_auditar_zrok.sh                # Auditoria de conectividade dos túneis públicos zrok v2
+│       ├── homelab_reparar_zrok.sh                # Diagnóstico e reparo automático de shares órfãos do zrok v2
 │       ├── homelab_backup_pre_upgrade.sh          # Disparador do Pop!_OS para snapshot pré-upgrade
 │       ├── homelab-backup-semanal.sh              # Rotina agendada semanal de dumps e cópia para o Pop!_OS
 │       ├── homelab_betor_sync.sh                  # Sincronização manual/agendada do catálogo BeTor

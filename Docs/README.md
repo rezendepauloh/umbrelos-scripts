@@ -36,6 +36,7 @@ Docs/
 │   ├── persistencia_volumes_loja_umbrel.md   # Automatic persistence (--fix-mounts) for Umbrel store volumes
 │   ├── recuperacao_hds_e_samba.md            # Post-outage diagnostics and UUID remounting
 │   ├── reparo-discos-ext4.md                 # ext4 diagnostics and repair (fsck.ext4) on external disks
+│   ├── reparo-zrok.md                        # Automatic diagnostics and repair for zrok v2 public tunnels
 │   ├── restauracao_tailscale_serve.md        # Restoring Tailscale Serve HTTPS routes
 │   ├── restauracao_nginx_proxy_manager.md    # Restoring Nginx Proxy Manager Proxy Hosts
 │   ├── restauracao_samba.md                  # Restoring smb.conf and Samba immutable lock
@@ -74,6 +75,7 @@ Docs/
 - **How to monitor Mini PC health:** [Autonomy and Remote Maintenance Guide](guias/guia_autonomia_e_manutencao_remota.md)
 - **What to do if an HDD disappears or the USB cable disconnects:** [HDD and Samba Recovery](guias/recuperacao_hds_e_samba.md)
 - **How to diagnose and repair ext4 / I/O errors (`fsck.ext4`) on disks:** [External Disk Diagnostics and Repair](guias/reparo-discos-ext4.md)
+- **How to diagnose and repair stuck/orphaned zrok v2 tunnels:** [Public Tunnels Diagnostics and Repair (`zrok v2`)](guias/reparo-zrok.md)
 - **How to restore Tailscale Serve (`config/tailscale`):** [Tailscale Serve Restoration](guias/restauracao_tailscale_serve.md)
 - **How to restore Nginx Proxy Manager (`config/npm`):** [Nginx Proxy Manager Restoration](guias/restauracao_nginx_proxy_manager.md)
 - **How to restore Samba (`config/samba`):** [Samba Restoration](guias/restauracao_samba.md)

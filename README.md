@@ -486,6 +486,7 @@ So you do not need complex terminal commands or AI assistance day-to-day, we bui
 | **Docker Cleanup** | Prunes dangling images, dead volumes, and truncates excessive logs (> 300MB) to free NVMe space | `./scripts/utils/homelab_limpeza_docker.sh` |
 | **Staggered zrok Launcher** | Brings up the 5 public zrok v2 tunnels with safety spacing against public API rate limits | `./scripts/utils/start_zrok_tunnels.sh` |
 | **Remote Tunnels Auditor** | Tests external connectivity of all 5 zrok v2 tunnels, panel block, and Tailscale in seconds | `./scripts/utils/homelab_auditar_zrok.sh` |
+| **Zrok Tunnels Repair** | Diagnoses and automatically fixes stuck/orphaned zrok v2 shares and rate-limit failures | `./scripts/utils/homelab_reparar_zrok.sh --repair` |
 | **Bilingual Docs Validator** | Verifies 1:1 parity between English (`.md`) and Portuguese (`.pt-BR.md`) documentation | `./scripts/check-docs-i18n.sh` |
 
 > 📖 **Complete Autonomy Manual**: See [Docs/guias/guia_autonomia_e_manutencao_remota.md](Docs/guias/guia_autonomia_e_manutencao_remota.md) for details on each utility.
@@ -597,6 +598,7 @@ umbrelos-scripts/
 │   │   ├── pos_instalacao_portas_e_testes.md     # Post-installation, ports, and tests summary
 │   │   ├── recuperacao_hds_e_samba.md            # Post-outage external HDD and Samba recovery
 │   │   ├── reparo-discos-ext4.md                 # ext4 diagnostics and repair (fsck.ext4) on external disks
+│   │   ├── reparo-zrok.md                        # Automatic diagnostics and repair for zrok v2 public tunnels
 │   │   ├── restauracao_tailscale_serve.md        # Restoring Tailscale Serve HTTPS routes
 │   │   ├── restauracao_nginx_proxy_manager.md    # Restoring Nginx Proxy Manager Proxy Hosts
 │   │   ├── restauracao_samba.md                  # Restoring smb.conf and Samba immutable lock
@@ -628,6 +630,7 @@ umbrelos-scripts/
 │       ├── homelab_atualizar_stacks.sh            # Pull and deploy managed Docker stacks
 │       ├── homelab_auditar_e_sincronizar_backups.sh # Audit and sync backups disk3 <-> Pop!_OS
 │       ├── homelab_auditar_zrok.sh                # Connectivity audit for public zrok v2 tunnels
+│       ├── homelab_reparar_zrok.sh                # Automatic diagnosis & repair for orphaned zrok v2 shares
 │       ├── homelab_backup_pre_upgrade.sh          # Pop!_OS trigger for pre-upgrade snapshot
 │       ├── homelab-backup-semanal.sh              # Scheduled weekly dumps and copy to Pop!_OS
 │       ├── homelab_betor_sync.sh                  # Manual/scheduled BeTor catalog synchronization

@@ -54,7 +54,9 @@ echo -e "    ${DIM}↳ Audita dumps SQL, fotos e dados brutos no disk3 e Pop!_OS
 echo -e "    ${GREEN}./scripts/utils/homelab_backup_pre_upgrade.sh${NC}"
 echo -e "    ${DIM}↳ Gera snapshot completo antes de upgrades maiores do umbrelOS.${NC}"
 echo -e "    ${GREEN}./scripts/utils/homelab_auditar_zrok.sh${NC}"
-echo -e "    ${DIM}↳ Verifica status e segurança dos túneis públicos Zrok.${NC}\n"
+echo -e "    ${DIM}↳ Verifica status e segurança dos túneis públicos Zrok.${NC}"
+echo -e "    ${GREEN}./scripts/utils/homelab_reparar_zrok.sh --repair${NC}"
+echo -e "    ${DIM}↳ Libera shares órfãos/presos no zrok v2 e recria os túneis com escalonamento.${NC}\n"
 
 echo -e "${BLUE}${BOLD}------------------------------------------------------------------------------${NC}"
 echo -e "${YELLOW}💡 DICA:${NC} Para ver esta lista novamente a qualquer momento, digite: ${BOLD}ajuda${NC} ou ${BOLD}homelab-ajuda${NC}"

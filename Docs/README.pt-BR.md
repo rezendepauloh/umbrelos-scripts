@@ -36,6 +36,7 @@ Docs/
 │   ├── persistencia_volumes_loja_umbrel.pt-BR.md   # Persistência automática (--fix-mounts) de volumes da loja Umbrel
 │   ├── recuperacao_hds_e_samba.pt-BR.md            # Diagnóstico e remontagem por UUID pós-queda de energia
 │   ├── reparo-discos-ext4.pt-BR.md                 # Diagnóstico e reparo ext4 (fsck.ext4) nos discos externos
+│   ├── reparo-zrok.pt-BR.md                        # Diagnóstico e reparo automático de túneis públicos zrok v2
 │   ├── restauracao_tailscale_serve.pt-BR.md        # Restauração das rotas HTTPS do Tailscale Serve
 │   ├── restauracao_nginx_proxy_manager.pt-BR.md    # Restauração dos Proxy Hosts do Nginx Proxy Manager
 │   ├── restauracao_samba.pt-BR.md                  # Restauração do smb.conf e trava imutável do Samba
@@ -74,6 +75,7 @@ Docs/
 - **Como monitorar a saúde do Mini PC:** [Guia de Autonomia e Manutenção Remota](guias/guia_autonomia_e_manutencao_remota.pt-BR.md#1-painel-de-saúde-do-hardware-e-discos)
 - **O que fazer se um HD sumir ou cair o cabo USB:** [Recuperação de HDs e Samba](guias/recuperacao_hds_e_samba.pt-BR.md)
 - **Como diagnosticar e reparar erros ext4 / I/O (`fsck.ext4`) nos discos:** [Diagnóstico e Reparo de Discos Externos](guias/reparo-discos-ext4.pt-BR.md)
+- **Como diagnosticar e reparar túneis públicos zrok v2 com shares órfãos:** [Diagnóstico e Reparo de Túneis Públicos (`zrok v2`)](guias/reparo-zrok.pt-BR.md)
 - **Como restaurar o Tailscale Serve (`config/tailscale`):** [Restauração do Tailscale Serve](guias/restauracao_tailscale_serve.pt-BR.md)
 - **Como restaurar o Nginx Proxy Manager (`config/npm`):** [Restauração do Nginx Proxy Manager](guias/restauracao_nginx_proxy_manager.pt-BR.md)
 - **Como restaurar o Samba (`config/samba`):** [Restauração do Samba](guias/restauracao_samba.pt-BR.md)
