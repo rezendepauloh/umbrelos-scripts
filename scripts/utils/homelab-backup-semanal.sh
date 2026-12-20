@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # homelab-backup-semanal.sh
-# Rotina Consolidada de Backup do Homelab (disk3 local + Pop!_OS remoto)
+# Rotina Consolidada de Backup do Homelab (NVMe /data/backups local + Pop!_OS remoto)
 # Política:
-#   1. Snapshot completo gravado em staging no disk3 e promovido atomicamente
+#   1. Snapshot completo gravado em staging no destino local (padrão: /data/backups no NVMe) e promovido atomicamente
 #   2. Dumps reais dos bancos (Immich, Nextcloud, Karteman, etc.) + dados + configs
 #   3. Se o Pop!_OS (192.168.0.16) estiver online, sincroniza para /mnt/storage_930/Backups_Homelab
 #   4. Retenção determinística de N backups (padrão 7): ao gerar o 8º, remove o mais antigo
@@ -31,14 +31,14 @@ if ! [[ "$RETENTION" =~ ^[0-9]+$ ]] || [[ "$RETENTION" -lt 1 ]]; then
     RETENTION=7
 fi
 
-DISK3_BWLIMIT="${DISK3_RSYNC_BWLIMIT:-15000}"
+LOCAL_BWLIMIT="${LOCAL_RSYNC_BWLIMIT:-${DISK3_RSYNC_BWLIMIT:-50000}}"
 POPOS_BWLIMIT="${POPOS_RSYNC_BWLIMIT:-25000}"
 
-DISK3_BACKUPS="/home/umbrel/umbrel/external/disk3/backups"
+LOCAL_BACKUPS_DIR="${LOCAL_BACKUP_DIR:-/data/backups}"
 TIMESTAMP="$(date +'%Y-%m-%d_%H%M%S')"
 BACKUP_NAME="backup_${TIMESTAMP}"
-STAGE_DEST="${DISK3_BACKUPS}/.inprogress_${BACKUP_NAME}"
-FINAL_DEST="${DISK3_BACKUPS}/${BACKUP_NAME}"
+STAGE_DEST="${LOCAL_BACKUPS_DIR}/.inprogress_${BACKUP_NAME}"
+FINAL_DEST="${LOCAL_BACKUPS_DIR}/${BACKUP_NAME}"
 LOG_FILE="/data/homelab-backup.log"
 LOCK_FILE="/run/lock/homelab-backup.lock"
 
@@ -95,47 +95,50 @@ apply_local_retention() {
     fi
 }
 
-# Verificar se disk3 está montado e gravável
-if ! mountpoint -q /home/umbrel/umbrel/external/disk3; then
-    echo "[!] ERRO CRÍTICO: disk3 não está montado. Abortando backup para proteger o sistema."
-    exit 1
+# Verificar se o destino local de backups está disponível e gravável
+if [[ "$LOCAL_BACKUPS_DIR" == /home/umbrel/umbrel/external/disk* ]]; then
+    EXTERNAL_MOUNT="$(echo "$LOCAL_BACKUPS_DIR" | cut -d'/' -f1-6)"
+    if ! mountpoint -q "$EXTERNAL_MOUNT"; then
+        echo "[!] ERRO CRÍTICO: ${EXTERNAL_MOUNT} não está montado. Abortando backup para proteger o sistema."
+        exit 1
+    fi
 fi
-if ! touch /home/umbrel/umbrel/external/disk3/.rw_check 2>/dev/null; then
-    echo "[!] ERRO CRÍTICO: disk3 está somente-leitura ou com erro de I/O. Execute fsck/remontagem antes do próximo backup."
-    exit 1
-fi
-rm -f /home/umbrel/umbrel/external/disk3/.rw_check
 
-mkdir -p "$DISK3_BACKUPS"
+mkdir -p "$LOCAL_BACKUPS_DIR"
+if ! touch "${LOCAL_BACKUPS_DIR}/.rw_check" 2>/dev/null; then
+    echo "[!] ERRO CRÍTICO: ${LOCAL_BACKUPS_DIR} está somente-leitura ou com erro de I/O. Verifique o armazenamento antes do próximo backup."
+    exit 1
+fi
+rm -f "${LOCAL_BACKUPS_DIR}/.rw_check"
 
 # Identificar bases para deduplicação (--link-dest) antes de criar o staging atual
 # 1) Snapshot completo mais recente (preferindo marcador .backup_complete)
 PREV_COMPLETE=""
 while IFS= read -r cand; do
-    if [[ -f "${DISK3_BACKUPS}/${cand}/.backup_complete" ]]; then
-        PREV_COMPLETE="${DISK3_BACKUPS}/${cand}"
+    if [[ -f "${LOCAL_BACKUPS_DIR}/${cand}/.backup_complete" ]]; then
+        PREV_COMPLETE="${LOCAL_BACKUPS_DIR}/${cand}"
         break
     fi
-done < <(find "$DISK3_BACKUPS" -maxdepth 1 -mindepth 1 -type d -name 'backup_*' -printf '%f\n' | sort -r)
+done < <(find "$LOCAL_BACKUPS_DIR" -maxdepth 1 -mindepth 1 -type d -name 'backup_*' -printf '%f\n' | sort -r)
 
 # Fallback legado: se nenhum snapshot tiver .backup_complete ainda, usa o mais recente com immich_photos populado
 if [[ -z "$PREV_COMPLETE" ]]; then
     while IFS= read -r cand; do
-        if [[ -d "${DISK3_BACKUPS}/${cand}/databases" && -d "${DISK3_BACKUPS}/${cand}/immich_photos/library" ]]; then
-            PREV_COMPLETE="${DISK3_BACKUPS}/${cand}"
+        if [[ -d "${LOCAL_BACKUPS_DIR}/${cand}/databases" && -d "${LOCAL_BACKUPS_DIR}/${cand}/immich_photos/library" ]]; then
+            PREV_COMPLETE="${LOCAL_BACKUPS_DIR}/${cand}"
             break
         fi
-    done < <(find "$DISK3_BACKUPS" -maxdepth 1 -mindepth 1 -type d -name 'backup_*' -printf '%f\n' | sort -r)
+    done < <(find "$LOCAL_BACKUPS_DIR" -maxdepth 1 -mindepth 1 -type d -name 'backup_*' -printf '%f\n' | sort -r)
 fi
 
 # 2) Se houver .inprogress_* anterior de execução interrompida, aproveita o mais recente para resumir e apaga os demais
 PREV_INPROGRESS=""
-mapfile -t INPROG_LIST < <(find "$DISK3_BACKUPS" -maxdepth 1 -mindepth 1 -type d -name '.inprogress_backup_*' -printf '%f\n' | sort -r)
+mapfile -t INPROG_LIST < <(find "$LOCAL_BACKUPS_DIR" -maxdepth 1 -mindepth 1 -type d -name '.inprogress_backup_*' -printf '%f\n' | sort -r)
 if [[ "${#INPROG_LIST[@]}" -gt 0 ]]; then
-    PREV_INPROGRESS="${DISK3_BACKUPS}/${INPROG_LIST[0]}"
+    PREV_INPROGRESS="${LOCAL_BACKUPS_DIR}/${INPROG_LIST[0]}"
     for (( i=1; i<${#INPROG_LIST[@]}; i++ )); do
         echo "    -> Removendo staging órfão antigo: ${INPROG_LIST[i]}"
-        nice -n 19 ionice -c3 rm -rf "${DISK3_BACKUPS}/${INPROG_LIST[i]}" || true
+        nice -n 19 ionice -c3 rm -rf "${LOCAL_BACKUPS_DIR}/${INPROG_LIST[i]}" || true
     done
 fi
 
@@ -213,7 +216,7 @@ fi
 # ------------------------------------------------------------------------------
 # 2. CONFIGURAÇÕES E DADOS ESSENCIAIS (disk2: users, shared e immich)
 # ------------------------------------------------------------------------------
-echo "[+] 2/4 Sincronizando dados essenciais de usuários, fotos e configurações (bwlimit=${DISK3_BWLIMIT} KB/s)..."
+echo "[+] 2/4 Sincronizando dados essenciais de usuários, fotos e configurações (destino=${LOCAL_BACKUPS_DIR}, bwlimit=${LOCAL_BWLIMIT} KB/s)..."
 
 LOCAL_SYNC_OK=true
 
@@ -225,7 +228,7 @@ chmod 600 "${STAGE_DEST}/configs/config.env" 2>/dev/null || true
 # Compose das stacks customizadas (com exclusão inteligente de dados voláteis/pesados dispensáveis)
 if [[ -d "/home/umbrel/umbrelos-scripts/compose" ]]; then
     echo "    -> Sincronizando custom_stacks (excluindo node_modules, caches, WAL/SHM e temporários)..."
-    if ! run_rsync -a --delete --bwlimit="${DISK3_BWLIMIT}" \
+    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" \
         --exclude="node_modules" \
         --exclude=".venv" \
         --exclude="__pycache__" \
@@ -244,7 +247,7 @@ fi
 # Usuários e Arquivos Compartilhados do disk2 (Nextcloud / Samba)
 if [[ "$LOCAL_SYNC_OK" == "true" && -d "/home/umbrel/umbrel/external/disk2/users" ]]; then
     echo "    -> Sincronizando pastas de usuários do disk2..."
-    if ! run_rsync -a --delete --bwlimit="${DISK3_BWLIMIT}" "${LINK_LOCAL_OPTS[@]}" \
+    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" "${LINK_LOCAL_OPTS[@]}" \
         /home/umbrel/umbrel/external/disk2/users/ "${STAGE_DEST}/nextcloud_users/"; then
         LOCAL_SYNC_OK=false
     fi
@@ -252,7 +255,7 @@ fi
 
 if [[ "$LOCAL_SYNC_OK" == "true" && -d "/home/umbrel/umbrel/external/disk2/shared" ]]; then
     echo "    -> Sincronizando pasta compartilhada do disk2..."
-    if ! run_rsync -a --delete --bwlimit="${DISK3_BWLIMIT}" "${LINK_LOCAL_OPTS[@]}" \
+    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" "${LINK_LOCAL_OPTS[@]}" \
         /home/umbrel/umbrel/external/disk2/shared/ "${STAGE_DEST}/shared/"; then
         LOCAL_SYNC_OK=false
     fi
@@ -261,7 +264,7 @@ fi
 # Fotos e Uploads do Immich no disk2
 if [[ "$LOCAL_SYNC_OK" == "true" && -d "/home/umbrel/umbrel/external/disk2/immich/upload" ]]; then
     echo "    -> Sincronizando fotos e vídeos do Immich (disk2)..."
-    if ! run_rsync -a --delete --bwlimit="${DISK3_BWLIMIT}" "${LINK_LOCAL_OPTS[@]}" \
+    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" "${LINK_LOCAL_OPTS[@]}" \
         /home/umbrel/umbrel/external/disk2/immich/upload/ "${STAGE_DEST}/immich_photos/"; then
         LOCAL_SYNC_OK=false
     fi
@@ -271,7 +274,7 @@ if [[ "$LOCAL_SYNC_OK" == "true" ]]; then
     touch "${STAGE_DEST}/.backup_complete"
     sync
     mv "${STAGE_DEST}" "${FINAL_DEST}"
-    echo "[+] Snapshot local íntegro gravado no disk3: ${FINAL_DEST}"
+    echo "[+] Snapshot local íntegro gravado em ${FINAL_DEST}"
 
     # Limpar staging anterior já aproveitado pelo --link-dest
     if [[ -n "$PREV_INPROGRESS" && -d "$PREV_INPROGRESS" ]]; then
@@ -283,10 +286,10 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 3. POLÍTICA DE RETENÇÃO LOCAL NO DISK3 (Executa SEMPRE, mesmo se rsync falhar)
+# 3. POLÍTICA DE RETENÇÃO LOCAL (Executa SEMPRE, mesmo se rsync falhar)
 # ------------------------------------------------------------------------------
-echo "[+] Aplicando política de retenção no disk3 (máximo ${RETENTION} snapshots válidos)..."
-apply_local_retention "${DISK3_BACKUPS}" "${RETENTION}"
+echo "[+] Aplicando política de retenção local em ${LOCAL_BACKUPS_DIR} (máximo ${RETENTION} snapshots válidos)..."
+apply_local_retention "${LOCAL_BACKUPS_DIR}" "${RETENTION}"
 
 if [[ "$LOCAL_SYNC_OK" != "true" ]]; then
     echo "[!] Abortando sincronização remota porque o snapshot local não foi concluído."

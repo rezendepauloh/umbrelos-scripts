@@ -44,7 +44,7 @@ if ! [[ "$RETENTION" =~ ^[0-9]+$ ]] || [[ "$RETENTION" -lt 1 ]]; then
 fi
 POPOS_BWLIMIT="${POPOS_RSYNC_BWLIMIT:-20000}"
 
-REMOTE_DISK3_DIR="/home/umbrel/umbrel/external/disk3/backups"
+REMOTE_DISK3_DIR="${SERVER_BACKUP_DIR:-${LOCAL_BACKUP_DIR:-/data/backups}}"
 LOCAL_BACKUP_DIR="${POPOS_DEST_DIR:-/mnt/storage_930/Backups_Homelab}"
 
 ACTION_MODE="all"

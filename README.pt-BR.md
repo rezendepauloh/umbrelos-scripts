@@ -600,6 +600,7 @@ umbrelos-scripts/
 │   │   ├── reparo-discos-ext4.pt-BR.md                 # Diagnóstico e reparo ext4 (fsck.ext4) nos discos externos
 │   │   ├── reparo-zrok.pt-BR.md                        # Diagnóstico e reparo automático de túneis públicos zrok v2
 │   │   ├── restauracao_tailscale_serve.pt-BR.md        # Restauração das rotas HTTPS do Tailscale Serve
+│   │   ├── recuperacao_containers_docker.pt-BR.md      # Recuperação de containers Docker (restarting/exited/PID)
 │   │   ├── restauracao_nginx_proxy_manager.pt-BR.md    # Restauração dos Proxy Hosts do Nginx Proxy Manager
 │   │   ├── restauracao_samba.pt-BR.md                  # Restauração do smb.conf e trava imutável do Samba
 │   │   ├── restauracao_certificados_ssl.pt-BR.md       # Restauração da CA local e certificados wildcard SSL
@@ -640,6 +641,7 @@ umbrelos-scripts/
 │       ├── homelab_limpeza_docker.sh              # Faxina e prune de imagens/volumes órfãos no Docker
 │       ├── homelab_restaurar_servicos.sh          # Restauração inteligente de containers e stacks
 │       ├── homelab_rollback.sh                    # Central de rollback de OS (Rugix A/B), bancos e app-data
+│       ├── homelab_recuperar_containers.sh       # Recuperação de containers Docker (restarting/exited/PID)
 │       ├── homelab_verificar_dns.sh               # Verificação de resolução DNS local (*.pk.local)
 │       ├── homelab_verificar_quedas.sh            # Diagnóstico ativo de quedas, 502, OOMKilled e I/O
 │       ├── recuperar_hds_remoto.sh                # Remontagem remota de HDs e reinício do bind mount Jellyfin

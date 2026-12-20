@@ -38,6 +38,7 @@ Docs/
 │   ├── reparo-discos-ext4.md                 # ext4 diagnostics and repair (fsck.ext4) on external disks
 │   ├── reparo-zrok.md                        # Automatic diagnostics and repair for zrok v2 public tunnels
 │   ├── restauracao_tailscale_serve.md        # Restoring Tailscale Serve HTTPS routes
+│   ├── recuperacao_containers_docker.md      # Docker container recovery (restarting/exited/PID loops)
 │   ├── restauracao_nginx_proxy_manager.md    # Restoring Nginx Proxy Manager Proxy Hosts
 │   ├── restauracao_samba.md                  # Restoring smb.conf and Samba immutable lock
 │   ├── restauracao_certificados_ssl.md       # Restoring local CA and wildcard SSL certificates
@@ -77,6 +78,7 @@ Docs/
 - **How to diagnose and repair ext4 / I/O errors (`fsck.ext4`) on disks:** [External Disk Diagnostics and Repair](guias/reparo-discos-ext4.md)
 - **How to diagnose and repair stuck/orphaned zrok v2 tunnels:** [Public Tunnels Diagnostics and Repair (`zrok v2`)](guias/reparo-zrok.md)
 - **How to restore Tailscale Serve (`config/tailscale`):** [Tailscale Serve Restoration](guias/restauracao_tailscale_serve.md)
+- **How to recover restarting/exited Docker containers:** [Docker Container Recovery](guias/recuperacao_containers_docker.md)
 - **How to restore Nginx Proxy Manager (`config/npm`):** [Nginx Proxy Manager Restoration](guias/restauracao_nginx_proxy_manager.md)
 - **How to restore Samba (`config/samba`):** [Samba Restoration](guias/restauracao_samba.md)
 - **How to restore SSL Certificates (`config/ssl`):** [SSL Certificates Restoration](guias/restauracao_certificados_ssl.md)

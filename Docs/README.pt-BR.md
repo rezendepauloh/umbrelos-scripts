@@ -38,6 +38,7 @@ Docs/
 │   ├── reparo-discos-ext4.pt-BR.md                 # Diagnóstico e reparo ext4 (fsck.ext4) nos discos externos
 │   ├── reparo-zrok.pt-BR.md                        # Diagnóstico e reparo automático de túneis públicos zrok v2
 │   ├── restauracao_tailscale_serve.pt-BR.md        # Restauração das rotas HTTPS do Tailscale Serve
+│   ├── recuperacao_containers_docker.pt-BR.md      # Recuperação de containers Docker (restarting/exited/PID)
 │   ├── restauracao_nginx_proxy_manager.pt-BR.md    # Restauração dos Proxy Hosts do Nginx Proxy Manager
 │   ├── restauracao_samba.pt-BR.md                  # Restauração do smb.conf e trava imutável do Samba
 │   ├── restauracao_certificados_ssl.pt-BR.md       # Restauração da CA local e certificados wildcard SSL
@@ -77,6 +78,7 @@ Docs/
 - **Como diagnosticar e reparar erros ext4 / I/O (`fsck.ext4`) nos discos:** [Diagnóstico e Reparo de Discos Externos](guias/reparo-discos-ext4.pt-BR.md)
 - **Como diagnosticar e reparar túneis públicos zrok v2 com shares órfãos:** [Diagnóstico e Reparo de Túneis Públicos (`zrok v2`)](guias/reparo-zrok.pt-BR.md)
 - **Como restaurar o Tailscale Serve (`config/tailscale`):** [Restauração do Tailscale Serve](guias/restauracao_tailscale_serve.pt-BR.md)
+- **Como recuperar containers Docker em restart/exited:** [Recuperação de Containers Docker](guias/recuperacao_containers_docker.pt-BR.md)
 - **Como restaurar o Nginx Proxy Manager (`config/npm`):** [Restauração do Nginx Proxy Manager](guias/restauracao_nginx_proxy_manager.pt-BR.md)
 - **Como restaurar o Samba (`config/samba`):** [Restauração do Samba](guias/restauracao_samba.pt-BR.md)
 - **Como restaurar os Certificados SSL (`config/ssl`):** [Restauração dos Certificados SSL](guias/restauracao_certificados_ssl.pt-BR.md)
