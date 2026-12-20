@@ -142,14 +142,23 @@ if [[ "${#INPROG_LIST[@]}" -gt 0 ]]; then
     done
 fi
 
-LINK_LOCAL_OPTS=()
+# Helper para montar --link-dest apontando para a subpasta exata nos snapshots base
+build_link_dest_opts() {
+    local subdir="$1"
+    LINK_SUBDIR_OPTS=()
+    if [[ -n "$PREV_COMPLETE" && -d "${PREV_COMPLETE}/${subdir}" ]]; then
+        LINK_SUBDIR_OPTS+=("--link-dest=${PREV_COMPLETE}/${subdir}")
+    fi
+    if [[ -n "$PREV_INPROGRESS" && -d "${PREV_INPROGRESS}/${subdir}" && "$PREV_INPROGRESS" != "$PREV_COMPLETE" ]]; then
+        LINK_SUBDIR_OPTS+=("--link-dest=${PREV_INPROGRESS}/${subdir}")
+    fi
+}
+
 if [[ -n "$PREV_COMPLETE" && -d "$PREV_COMPLETE" ]]; then
-    LINK_LOCAL_OPTS+=("--link-dest=${PREV_COMPLETE}")
-    echo "    -> Base primária de deduplicação (--link-dest): $(basename "$PREV_COMPLETE")"
+    echo "    -> Base primária de deduplicação (--link-dest por subpasta): $(basename "$PREV_COMPLETE")"
 fi
 if [[ -n "$PREV_INPROGRESS" && -d "$PREV_INPROGRESS" && "$PREV_INPROGRESS" != "$PREV_COMPLETE" ]]; then
-    LINK_LOCAL_OPTS+=("--link-dest=${PREV_INPROGRESS}")
-    echo "    -> Base secundária de retomada (--link-dest): $(basename "$PREV_INPROGRESS")"
+    echo "    -> Base secundária de retomada (--link-dest por subpasta): $(basename "$PREV_INPROGRESS")"
 fi
 
 mkdir -p "${STAGE_DEST}/databases"
@@ -228,7 +237,8 @@ chmod 600 "${STAGE_DEST}/configs/config.env" 2>/dev/null || true
 # Compose das stacks customizadas (com exclusão inteligente de dados voláteis/pesados dispensáveis)
 if [[ -d "/home/umbrel/umbrelos-scripts/compose" ]]; then
     echo "    -> Sincronizando custom_stacks (excluindo node_modules, caches, WAL/SHM e temporários)..."
-    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" \
+    build_link_dest_opts "custom_stacks"
+    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" "${LINK_SUBDIR_OPTS[@]}" \
         --exclude="node_modules" \
         --exclude=".venv" \
         --exclude="__pycache__" \
@@ -247,7 +257,8 @@ fi
 # Usuários e Arquivos Compartilhados do disk2 (Nextcloud / Samba)
 if [[ "$LOCAL_SYNC_OK" == "true" && -d "/home/umbrel/umbrel/external/disk2/users" ]]; then
     echo "    -> Sincronizando pastas de usuários do disk2..."
-    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" "${LINK_LOCAL_OPTS[@]}" \
+    build_link_dest_opts "nextcloud_users"
+    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" "${LINK_SUBDIR_OPTS[@]}" \
         /home/umbrel/umbrel/external/disk2/users/ "${STAGE_DEST}/nextcloud_users/"; then
         LOCAL_SYNC_OK=false
     fi
@@ -255,7 +266,8 @@ fi
 
 if [[ "$LOCAL_SYNC_OK" == "true" && -d "/home/umbrel/umbrel/external/disk2/shared" ]]; then
     echo "    -> Sincronizando pasta compartilhada do disk2..."
-    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" "${LINK_LOCAL_OPTS[@]}" \
+    build_link_dest_opts "shared"
+    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" "${LINK_SUBDIR_OPTS[@]}" \
         /home/umbrel/umbrel/external/disk2/shared/ "${STAGE_DEST}/shared/"; then
         LOCAL_SYNC_OK=false
     fi
@@ -264,7 +276,8 @@ fi
 # Fotos e Uploads do Immich no disk2
 if [[ "$LOCAL_SYNC_OK" == "true" && -d "/home/umbrel/umbrel/external/disk2/immich/upload" ]]; then
     echo "    -> Sincronizando fotos e vídeos do Immich (disk2)..."
-    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" "${LINK_LOCAL_OPTS[@]}" \
+    build_link_dest_opts "immich_photos"
+    if ! run_rsync -a --delete --bwlimit="${LOCAL_BWLIMIT}" "${LINK_SUBDIR_OPTS[@]}" \
         /home/umbrel/umbrel/external/disk2/immich/upload/ "${STAGE_DEST}/immich_photos/"; then
         LOCAL_SYNC_OK=false
     fi
