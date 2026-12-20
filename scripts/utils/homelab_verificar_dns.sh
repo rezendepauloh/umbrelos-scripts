@@ -46,6 +46,7 @@ TEST_DOMAINS=(
     "nuvem.pk.local"
     "jellyfin.pk.local"
     "home.pk.local"
+    "pdf.pk.local"
     "dockge.pk.local"
     "dozzle.pk.local"
     "status.pk.local"
